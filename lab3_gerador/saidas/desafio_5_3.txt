@@ -1,0 +1,85 @@
+DESAFIO 5.3 - auditoria do emit_marked / patch gerados por IA
+Programa: exemplos/dois_breaks.uc (dois break no mesmo laço)
+
+--- 1. Trecho da IA: (A) len(CODE) e (B) patch sem proteção
+    O gerador NÃO reclama. Código gerado (<-- = estragado):
+     0 |     INPP
+     1 |     AMEM 4	; k address: 0
+     2 |     AMEM 4	; limite address: 4
+     3 |     LEIT
+     4 |     ARMZ 0,4	; limite
+     5 |     CRCT 0
+     6 |     ARMZ 0,0	; k
+     7 | L1: CRCT 1
+     8 |     DSVF None   <--
+     9 |     CRVL L4	; k   <--
+    10 |     CRCT 1
+    11 |     SOMA
+    12 |     ARMZ 0,0	; k
+    13 |     CRVL 0,0	; k
+    14 |     CRVL 0,4	; limite
+    15 |     CMIG	; ==
+    16 |     DSVF None   <--
+    17 |     DSVS L2	; break
+    18 | L2: CRVL L4	; k   <--
+    19 |     CRCT 5
+    20 |     CMAG	; >=
+    21 |     DSVF None   <--
+    22 |     DSVS L3	; break
+    23 | L3: CRVL L4	; k   <--
+    24 |     IMPR
+    25 |     DSVS L1
+    26 | L4: CRVL 0,0	; k
+    27 |     CRCT 100
+    28 |     MULT
+    29 |     IMPR
+    30 |     DMEM 8	; fim do bloco
+    31 |     PARA
+    32 | FIM
+    MEPA entrada [3] -> []  ERRO: Argumentos inválidos para instrução 9:      CRVL L4	; k   (esperado [1 2 300])
+    MEPA entrada [9] -> []  ERRO: Argumentos inválidos para instrução 9:      CRVL L4	; k   (esperado [1 2 3 4 500])
+
+--- 2. Só (A), com o nosso patch protegido
+    recusado na compilação: erro interno: backpatch na instrução 9 (CRVL 0,0), que não é desvio
+
+--- 3. (B) sem proteção: remendar de novo um desvio já remendado
+    patch da IA: o DSVS foi para L9 (era L1) -- sem aviso
+    nosso patch: erro interno: instrução 0 já remendada com L1; recusando sobrescrever com L9
+
+--- 4. Corrigido (lab3_gerador.py): len(CODE) - 1 e patch protegido
+     0 |     INPP
+     1 |     AMEM 4	; k address: 0
+     2 |     AMEM 4	; limite address: 4
+     3 |     LEIT
+     4 |     ARMZ 0,4	; limite
+     5 |     CRCT 0
+     6 |     ARMZ 0,0	; k
+     7 | L1: CRCT 1
+     8 |     DSVF L4
+     9 |     CRVL 0,0	; k
+    10 |     CRCT 1
+    11 |     SOMA
+    12 |     ARMZ 0,0	; k
+    13 |     CRVL 0,0	; k
+    14 |     CRVL 0,4	; limite
+    15 |     CMIG	; ==
+    16 |     DSVF L2
+    17 |     DSVS L4	; break
+    18 | L2: CRVL 0,0	; k
+    19 |     CRCT 5
+    20 |     CMAG	; >=
+    21 |     DSVF L3
+    22 |     DSVS L4	; break
+    23 | L3: CRVL 0,0	; k
+    24 |     IMPR
+    25 |     DSVS L1
+    26 | L4: CRVL 0,0	; k
+    27 |     CRCT 100
+    28 |     MULT
+    29 |     IMPR
+    30 |     DMEM 8	; fim do bloco
+    31 |     PARA
+    32 | FIM
+    2 break, ambos remendados para L4; o rótulo de saída do laço é L4
+    MEPA entrada [3] -> [1 2 300] em 58 instruções   (esperado [1 2 300])
+    MEPA entrada [9] -> [1 2 3 4 500] em 96 instruções   (esperado [1 2 3 4 500])

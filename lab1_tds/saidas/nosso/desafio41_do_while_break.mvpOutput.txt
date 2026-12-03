@@ -1,0 +1,24 @@
+    INPP
+    AMEM 4	; i address: 0
+    CRCT 0
+    ARMZ 0,0	; i
+L1: CRVL 0,0	; i
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; i
+    CRVL 0,0	; i
+    CRCT 4
+    CMIG	; ==
+    DSVF L3
+    DSVS L2	; break
+L3: CRVL 0,0	; i
+    IMPR
+    CRCT 1
+    DSVF L2
+    DSVS L1
+L2: CRVL 0,0	; i
+    CRCT 10
+    MULT
+    IMPR
+    PARA
+FIM

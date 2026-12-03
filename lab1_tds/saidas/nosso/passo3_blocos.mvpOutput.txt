@@ -1,0 +1,20 @@
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 1
+    ARMZ 0,0	; a
+    AMEM 4	; b address: 4
+    CRVL 0,0	; a
+    CRCT 1
+    SOMA
+    ARMZ 0,4	; b
+    AMEM 4	; c address: 8
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    SOMA
+    ARMZ 0,8	; c
+    CRVL 0,8	; c
+    IMPR
+    CRVL 0,0	; a
+    IMPR
+    PARA
+FIM

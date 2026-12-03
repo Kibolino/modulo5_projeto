@@ -1,0 +1,189 @@
+Rastro da sintese de tipos (--tipos): cada linha e um p[0] sintetizado
+
+$ cat exemplos/coercao_int_float.uc
+{ int a; float f;
+  a = 1;
+  f = a + 1.5; }
+$ python3 lab2_semantica.py --tipos exemplos/coercao_int_float.uc
+  [tipo] linha 4: decl a                       -> int, offset 0
+  [tipo] linha 4: decl f                       -> float, offset 4
+  [tipo] linha 5: id a                         -> int
+  [tipo] linha 5: literal 1                    -> int
+  [tipo] linha 5: atribuição                   (int, int) -> ok
+  [tipo] linha 6: id f                         -> float
+  [tipo] linha 6: id a                         -> int
+  [tipo] linha 6: literal 1.5                  -> float
+  [tipo] linha 6: +                            (int, float) -> float
+  [tipo] linha 6: atribuição                   (float, float) -> ok
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 8	; f address: 4
+    CRCT 1
+    ARMZ 0,0	; a
+    CRVL 0,0	; a
+    CRCT 1.5
+    SOMA
+    ARMZ 0,4	; f
+    PARA
+FIM
+[codigo de saida: 0]
+
+$ cat exemplos/char_aritmetica.uc
+{ char c; int x; char d;
+  c = 'a';
+  x = c + 1; print(x);
+  d = c + 'b'; print(d); }
+$ python3 lab2_semantica.py --tipos exemplos/char_aritmetica.uc
+  [tipo] linha 7: decl c                       -> char, offset 0
+  [tipo] linha 7: decl x                       -> int, offset 1
+  [tipo] linha 7: decl d                       -> char, offset 5
+  [tipo] linha 8: id c                         -> char
+  [tipo] linha 8: literal 'a'                  -> char
+  [tipo] linha 8: atribuição                   (char, char) -> ok
+  [tipo] linha 9: id x                         -> int
+  [tipo] linha 9: id c                         -> char
+  [tipo] linha 9: literal 1                    -> int
+  [tipo] linha 9: +                            (char, int) -> int
+  [tipo] linha 9: atribuição                   (int, int) -> ok
+  [tipo] linha 9: id x                         -> int
+  [tipo] linha 10: id d                         -> char
+  [tipo] linha 10: id c                         -> char
+  [tipo] linha 10: literal 'b'                  -> char
+  [tipo] linha 10: +                            (char, char) -> char
+  [tipo] linha 10: atribuição                   (char, char) -> ok
+  [tipo] linha 10: id d                         -> char
+    INPP
+    AMEM 1	; c address: 0
+    AMEM 4	; x address: 1
+    AMEM 1	; d address: 5
+    CRCT 97	; 'a'
+    ARMZ 0,0	; c
+    CRVL 0,0	; c
+    CRCT 1
+    SOMA
+    ARMZ 0,1	; x
+    CRVL 0,1	; x
+    IMPR
+    CRVL 0,0	; c
+    CRCT 98	; 'b'
+    SOMA
+    ARMZ 0,5	; d
+    CRVL 0,5	; d
+    IMPR
+    PARA
+FIM
+[codigo de saida: 0]
+
+$ cat exemplos/char_recebe_int.uc
+{ char c; int x; x = 65; c = x; }
+$ python3 lab2_semantica.py --tipos exemplos/char_recebe_int.uc
+  [tipo] linha 5: decl c                       -> char, offset 0
+  [tipo] linha 5: decl x                       -> int, offset 1
+  [tipo] linha 5: id x                         -> int
+  [tipo] linha 5: literal 65                   -> int
+  [tipo] linha 5: atribuição                   (int, int) -> ok
+  [tipo] linha 5: id c                         -> char
+  [tipo] linha 5: id x                         -> int
+  [tipo] linha 5: atribuição                   (char, int) -> ok
+    INPP
+    AMEM 1	; c address: 0
+    AMEM 4	; x address: 1
+    CRCT 65
+    ARMZ 0,1	; x
+    CRVL 0,1	; x
+    ARMZ 0,0	; c
+    PARA
+FIM
+[codigo de saida: 0]
+
+$ cat exemplos/escopo_offsets.uc
+{ int a; a = 1;
+  { int a; a = 2; }
+  print(a); }
+$ python3 lab2_semantica.py --tipos exemplos/escopo_offsets.uc
+  [tipo] linha 5: decl a                       -> int, offset 0
+  [tipo] linha 5: id a                         -> int
+  [tipo] linha 5: literal 1                    -> int
+  [tipo] linha 5: atribuição                   (int, int) -> ok
+  [tipo] linha 6: decl a                       -> int, offset 4
+  [tipo] linha 6: id a                         -> int
+  [tipo] linha 6: literal 2                    -> int
+  [tipo] linha 6: atribuição                   (int, int) -> ok
+  [tipo] linha 7: id a                         -> int
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 1
+    ARMZ 0,0	; a
+    AMEM 4	; a address: 4
+    CRCT 2
+    ARMZ 0,4	; a
+    CRVL 0,0	; a
+    IMPR
+    PARA
+FIM
+[codigo de saida: 0]
+
+$ cat exemplos/registro_campos.uc
+{ record { int a; char c; int b; } r;
+  r.a = 1; r.b = 2;
+  print(r.a + r.b); }
+$ python3 lab2_semantica.py --tipos exemplos/registro_campos.uc
+  [tipo] linha 5: decl a                       -> int, offset 0
+  [tipo] linha 5: decl c                       -> char, offset 4
+  [tipo] linha 5: decl b                       -> int, offset 5
+  [tipo] linha 5: decl r                       -> record with 9 bytes., offset 0
+  [tipo] linha 6: r.a                          -> int
+  [tipo] linha 6: literal 1                    -> int
+  [tipo] linha 6: atribuição                   (int, int) -> ok
+  [tipo] linha 6: r.b                          -> int
+  [tipo] linha 6: literal 2                    -> int
+  [tipo] linha 6: atribuição                   (int, int) -> ok
+  [tipo] linha 7: r.a                          -> int
+  [tipo] linha 7: r.b                          -> int
+  [tipo] linha 7: +                            (int, int) -> int
+    INPP
+    AMEM 9	; r address: 0
+    CREN 0,0	; &r
+    CRCT 0
+    INDX 1
+    CRCT 1
+    ARVM 1	; r.campo
+    CREN 0,0	; &r
+    CRCT 5
+    INDX 1
+    CRCT 2
+    ARVM 1	; r.campo
+    CREN 0,0	; &r
+    CRCT 0
+    INDX 1
+    CONT
+    CREN 0,0	; &r
+    CRCT 5
+    INDX 1
+    CONT
+    SOMA
+    IMPR
+    PARA
+FIM
+[codigo de saida: 0]
+
+$ cat exemplos/erro_soma_bool.uc
+{ int a; a = 1; print(a + true); }
+$ python3 lab2_semantica.py --tipos exemplos/erro_soma_bool.uc
+  [tipo] linha 3: decl a                       -> int, offset 0
+  [tipo] linha 3: id a                         -> int
+  [tipo] linha 3: literal 1                    -> int
+  [tipo] linha 3: atribuição                   (int, int) -> ok
+  [tipo] linha 3: id a                         -> int
+  [tipo] linha 3: literal true                 -> bool
+linha 3: erro semântico: tipos int e bool são incompatíveis
+[codigo de saida: 1]
+
+$ cat exemplos/erro_if_int.uc
+{ int a;
+  if (a) print(1); }
+$ python3 lab2_semantica.py --tipos exemplos/erro_if_int.uc
+  [tipo] linha 3: decl a                       -> int, offset 0
+  [tipo] linha 4: id a                         -> int
+linha 4: erro semântico: a expressão não tem valor booleano.
+[codigo de saida: 1]

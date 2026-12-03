@@ -1,0 +1,35 @@
+ARMADILHAS DO LAB 3 -- cada bug reintroduzido, executado no MEPA
+
+1. Seção 2.3: OFFSET = 0 no p_block_open
+--- correto (offset global)
+    entrada [] -> [2 1] em 16 instruções
+--- com o bug
+    entrada [] -> [2 2] em 16 instruções
+--- com o bug, mas com a conferência OFFSET == HEIGHT do p_decl
+    compilação recusada: erro interno: offset 0 != altura 4
+
+2. Armadilha da Seção 5.3: if (x == 0) x = 1; com DSVS no lugar do DSVF
+--- correto (DSVF)
+    entrada [0] -> [1] em 14 instruções
+    entrada [7] -> [7] em 12 instruções
+--- com DSVS, com o verificador de pilha
+    compilação recusada: erro interno: PARA com 1 posições ainda na pilha
+--- com DSVS, sem o verificador
+    entrada [0] -> [0] em 12 instruções
+    entrada [7] -> [7] em 12 instruções
+
+3. Seção 4.2 do roteiro: emit_here(L1) antes de emit_marked('DSVS')
+--- ordem corrigida (DSVS, depois L1)
+    entrada [5] -> [1] em 13 instruções
+    entrada [-5] -> [2] em 12 instruções
+--- ordem do roteiro
+    entrada [5] -> [1] em 13 instruções
+    entrada [-5] -> [] em 11 instruções
+
+4. break sem o DMEM dos blocos do laço (300 voltas do laço externo)
+--- correto (DMEM 4 antes do DSVS)
+    entrada [] -> [300] em 6015 instruções
+--- sem o DMEM, com o verificador de pilha
+    compilação recusada: erro interno: pilha desbalanceada em L1: alcançado com altura 8 e 12
+--- sem o DMEM, sem o verificador
+    entrada [] -> []  ERRO: Tipo de argumento inválido para uma instrução ou algum limite excedido

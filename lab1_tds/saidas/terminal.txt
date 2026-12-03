@@ -1,0 +1,998 @@
+Saidas geradas por gerar_saidas.sh em 2026-10-18 13:33
+Python: Python 3.13.16 | PLY: 3.11
+Java:   openjdk version "21.0.12.1" 2026-08-18
+MEPA:   mepa/mepa_pt.py (interpretador oficial 5.0 fornecido pela disciplina)
+
+==================== PASSO 1 - analisador lexico ====================
+
+$ python3 lab1_tds.py --tokens exemplos/passo1_tokens.uc
+  1 INT      'int'
+  1 ID       'a'
+  1 ;        ';'
+  1 ID       'a'
+  1 ASSIGN   '='
+  1 NUM      1
+  1 PLUS     '+'
+  1 NUM      2
+  1 ;        ';'
+[codigo de saida: 0]
+
+$ python3 lab1_tds.py --tokens exemplos/passo1_operadores.uc
+  1 ID       'a'
+  1 EQ       '=='
+  1 ID       'b'
+  1 LE       '<='
+  1 ID       'c'
+  1 GE       '>='
+  1 ID       'd'
+  1 NE       '!='
+  1 ID       'e'
+  2 ID       'x'
+  2 AND      '&&'
+  2 ID       'y'
+  2 OR       '||'
+  2 NOT      '!'
+  2 ID       'z'
+  3 ID       'p'
+  3 LT       '<'
+  3 ID       'q'
+  3 GT       '>'
+  3 ID       'r'
+  3 ASSIGN   '='
+  3 NUM      3
+  4 NUM      1
+  4 PLUS     '+'
+  4 REAL     2.5
+  4 MINUS    '-'
+  4 NUM      3
+  4 TIMES    '*'
+  4 NUM      4
+  4 DIVIDE   '/'
+  4 NUM      5
+  5 REAL     0.0314
+  5 REAL     2000.0
+  5 REAL     1.0
+  5 REAL     100000.0
+  6 IF       'if'
+  6 ELSE     'else'
+  6 WHILE    'while'
+  6 DO       'do'
+  6 BREAK    'break'
+  6 PRINT    'print'
+  6 READ     'read'
+  6 TRUE     'true'
+  6 FALSE    'false'
+  7 INT      'int'
+  7 FLOAT    'float'
+  7 CHAR     'char'
+  7 BOOL     'bool'
+  8 ID       'ifx'
+  8 ID       'int2'
+  8 ID       '_tmp'
+ 10 ID       'fim'
+[codigo de saida: 0]
+
+$ python3 lab1_tds.py --tokens exemplos/passo1_erro_lexico.uc
+  1 {        '{'
+  1 INT      'int'
+  1 ID       'a'
+  1 ;        ';'
+  2 ID       'a'
+  2 ASSIGN   '='
+  2 NUM      1
+linha 2: caractere ilegal '@'
+  2 NUM      2
+  2 ;        ';'
+  3 ID       'a'
+  3 ASSIGN   '='
+  3 ID       'a'
+linha 3: caractere ilegal '&'
+  3 NUM      1
+  3 ;        ';'
+  4 }        '}'
+[codigo de saida: 1]
+
+
+==================== PASSO 2 - expressoes ====================
+
+$ python3 lab1_tds.py exemplos/passo2_precedencia.uc > saidas/nosso/passo2_precedencia.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo2_precedencia.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 4	; b address: 4
+    CRCT 1
+    ARMZ 0,0	; a
+    CRCT 2
+    ARMZ 0,4	; b
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    CRCT 3
+    MULT
+    SOMA
+    IMPR
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    SOMA
+    CRCT 3
+    MULT
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo2_precedencia.mvpOutput.txt --silent
+7
+9
+
+20 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo2_expressoes.uc > saidas/nosso/passo2_expressoes.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo2_expressoes.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 4	; b address: 4
+    CRCT 10
+    ARMZ 0,0	; a
+    CRCT 4
+    ARMZ 0,4	; b
+    CRVL 0,0	; a
+    CRCT 3
+    SUBT
+    CRCT 2
+    SUBT
+    IMPR
+    CRCT 100
+    CRCT 5
+    DIVI
+    CRCT 2
+    DIVI
+    IMPR
+    CRVL 0,0	; a
+    INVR
+    CRVL 0,4	; b
+    CRCT 2
+    MULT
+    SOMA
+    IMPR
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    SUBT
+    INVR
+    CRCT 2
+    MULT
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo2_expressoes.mvpOutput.txt --silent
+5
+10
+-2
+-12
+
+34 instruções executadas
+
+
+==================== PASSO 3 - declaracoes, atribuicao, escrita e blocos ====================
+
+$ python3 lab1_tds.py exemplos/passo3_decl.uc > saidas/nosso/passo3_decl.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo3_decl.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 8	; x address: 4
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo3_decl.mvpOutput.txt --silent
+
+4 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo3_atribuicao.uc > saidas/nosso/passo3_atribuicao.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo3_atribuicao.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 1
+    CRCT 2
+    SOMA
+    ARMZ 0,0	; a
+    CRVL 0,0	; a
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo3_atribuicao.mvpOutput.txt --silent
+3
+
+9 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo3_blocos.uc > saidas/nosso/passo3_blocos.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo3_blocos.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 1
+    ARMZ 0,0	; a
+    AMEM 4	; b address: 4
+    CRVL 0,0	; a
+    CRCT 1
+    SOMA
+    ARMZ 0,4	; b
+    AMEM 4	; c address: 8
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    SOMA
+    ARMZ 0,8	; c
+    CRVL 0,8	; c
+    IMPR
+    CRVL 0,0	; a
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo3_blocos.mvpOutput.txt --silent
+3
+1
+
+19 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo3_escopo.uc > saidas/nosso/passo3_escopo.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo3_escopo.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 1
+    ARMZ 0,0	; a
+    AMEM 4	; a address: 4
+    CRCT 2
+    ARMZ 0,4	; a
+    CRVL 0,4	; a
+    IMPR
+    CRVL 0,0	; a
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo3_escopo.mvpOutput.txt --silent
+2
+1
+
+12 instruções executadas
+
+
+==================== PASSO 4 - comando condicional ====================
+
+$ python3 lab1_tds.py exemplos/passo4_if_else_pos.uc > saidas/nosso/passo4_if_else_pos.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo4_if_else_pos.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 5
+    ARMZ 0,0	; a
+    CRVL 0,0	; a
+    CRCT 0
+    CMMA	; >
+    DSVF L1
+    CRCT 1
+    ARMZ 0,0	; a
+    DSVS L2
+L1: CRCT 2
+    ARMZ 0,0	; a
+L2: CRVL 0,0	; a
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo4_if_else_pos.mvpOutput.txt --silent
+1
+
+14 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo4_if_else_neg.uc > saidas/nosso/passo4_if_else_neg.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo4_if_else_neg.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 5
+    INVR
+    ARMZ 0,0	; a
+    CRVL 0,0	; a
+    CRCT 0
+    CMMA	; >
+    DSVF L1
+    CRCT 1
+    ARMZ 0,0	; a
+    DSVS L2
+L1: CRCT 2
+    ARMZ 0,0	; a
+L2: CRVL 0,0	; a
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo4_if_else_neg.mvpOutput.txt --silent
+2
+
+14 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo4_if_aninhado.uc > saidas/nosso/passo4_if_aninhado.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo4_if_aninhado.mvpOutput.txt
+    INPP
+    AMEM 1	; a address: 0
+    AMEM 1	; b address: 1
+    CRCT 1
+    ARMZ 0,0	; a
+    CRCT 1
+    ARMZ 0,1	; b
+    CRVL 0,0	; a
+    DSVF L1
+    CRVL 0,1	; b
+    DSVF L3
+    CRCT 1
+    IMPR
+L3: NADA
+L1: CRCT 0
+    ARMZ 0,1	; b
+    CRVL 0,0	; a
+    DSVF L5
+    CRVL 0,1	; b
+    DSVF L7
+    CRCT 2
+    IMPR
+L7: NADA
+L5: CRCT 3
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo4_if_aninhado.mvpOutput.txt --silent
+1
+3
+
+24 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo4_dangling_else.uc > saidas/nosso/passo4_dangling_else.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo4_dangling_else.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 4	; b address: 4
+    CRCT 1
+    ARMZ 0,0	; a
+    CRCT 0
+    ARMZ 0,4	; b
+    CRVL 0,0	; a
+    CRCT 1
+    CMIG	; ==
+    DSVF L1
+    CRVL 0,4	; b
+    CRCT 1
+    CMIG	; ==
+    DSVF L3
+    CRCT 1
+    IMPR
+    DSVS L4
+L3: CRCT 2
+    IMPR
+L4: NADA
+L1: CRCT 0
+    ARMZ 0,0	; a
+    CRVL 0,0	; a
+    CRCT 1
+    CMIG	; ==
+    DSVF L5
+    CRVL 0,4	; b
+    CRCT 1
+    CMIG	; ==
+    DSVF L7
+    CRCT 3
+    IMPR
+    DSVS L8
+L7: CRCT 4
+    IMPR
+L8: NADA
+L5: CRCT 5
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo4_dangling_else.mvpOutput.txt --silent
+2
+5
+
+27 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo4_bool.uc > saidas/nosso/passo4_bool.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo4_bool.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 4	; b address: 4
+    AMEM 1	; t address: 8
+    CRCT 10
+    ARMZ 0,0	; a
+    CRCT 4
+    ARMZ 0,4	; b
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    CMMA	; >
+    CRVL 0,4	; b
+    CRCT 4
+    CMAG	; >=
+    CONJ	; &&
+    ARMZ 0,8	; t
+    CRVL 0,8	; t
+    DSVF L1
+    CRCT 1
+    IMPR
+    DSVS L2
+L1: CRCT 0
+    IMPR
+L2: CRVL 0,0	; a
+    CRVL 0,4	; b
+    CMIG	; ==
+    NEGA
+    CRCT 0
+    DISJ	; ||
+    DSVF L3
+    CRCT 1
+    IMPR
+    DSVS L4
+L3: CRCT 0
+    IMPR
+L4: CRVL 0,0	; a
+    CRCT 10
+    CMDG	; !=
+    DSVF L5
+    CRCT 1
+    IMPR
+    DSVS L6
+L5: CRCT 0
+    IMPR
+L6: PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo4_bool.mvpOutput.txt --silent
+1
+1
+0
+
+38 instruções executadas
+
+
+==================== PASSO 5 - laco e break ====================
+
+$ python3 lab1_tds.py exemplos/passo5_while.uc > saidas/nosso/passo5_while.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo5_while.mvpOutput.txt
+    INPP
+    AMEM 4	; k address: 0
+    CRCT 1
+    ARMZ 0,0	; k
+L1: CRVL 0,0	; k
+    CRCT 5
+    CMEG	; <=
+    DSVF L2
+    CRVL 0,0	; k
+    IMPR
+    CRVL 0,0	; k
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; k
+    DSVS L1
+L2: PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo5_while.mvpOutput.txt --silent
+1
+2
+3
+4
+5
+
+64 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo5_break.uc > saidas/nosso/passo5_break.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo5_break.mvpOutput.txt
+    INPP
+    AMEM 4	; k address: 0
+    CRCT 1
+    ARMZ 0,0	; k
+L1: CRVL 0,0	; k
+    CRCT 5
+    CMEG	; <=
+    DSVF L2
+    CRVL 0,0	; k
+    CRCT 3
+    CMIG	; ==
+    DSVF L3
+    DSVS L2	; break
+L3: CRVL 0,0	; k
+    IMPR
+    CRVL 0,0	; k
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; k
+    DSVS L1
+L2: CRVL 0,0	; k
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo5_break.mvpOutput.txt --silent
+1
+2
+3
+
+46 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo5_break_aninhado.uc > saidas/nosso/passo5_break_aninhado.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo5_break_aninhado.mvpOutput.txt
+    INPP
+    AMEM 4	; i address: 0
+    AMEM 4	; j address: 4
+    CRCT 1
+    ARMZ 0,0	; i
+L1: CRVL 0,0	; i
+    CRCT 3
+    CMEG	; <=
+    DSVF L2
+    CRCT 1
+    ARMZ 0,4	; j
+L3: CRCT 1
+    DSVF L4
+    CRVL 0,4	; j
+    CRVL 0,0	; i
+    CMMA	; >
+    DSVF L5
+    DSVS L4	; break
+L5: CRVL 0,0	; i
+    CRCT 10
+    MULT
+    CRVL 0,4	; j
+    SOMA
+    IMPR
+    CRVL 0,4	; j
+    CRCT 1
+    SOMA
+    ARMZ 0,4	; j
+    DSVS L3
+L4: CRVL 0,0	; i
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; i
+    DSVS L1
+L2: CRCT 0
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo5_break_aninhado.mvpOutput.txt --silent
+11
+21
+22
+31
+32
+33
+0
+
+168 instruções executadas
+
+$ python3 lab1_tds.py exemplos/passo5_else_if.uc > saidas/nosso/passo5_else_if.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/passo5_else_if.mvpOutput.txt
+    INPP
+    AMEM 4	; a address: 0
+    CRCT 1
+    INVR
+    ARMZ 0,0	; a
+L1: CRVL 0,0	; a
+    CRCT 1
+    CMEG	; <=
+    DSVF L2
+    CRVL 0,0	; a
+    CRCT 0
+    CMME	; <
+    DSVF L3
+    CRCT 1
+    INVR
+    IMPR
+    DSVS L4
+L3: CRVL 0,0	; a
+    CRCT 0
+    CMIG	; ==
+    DSVF L5
+    CRCT 0
+    IMPR
+    DSVS L6
+L5: CRCT 1
+    IMPR
+L6: NADA
+L4: CRVL 0,0	; a
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; a
+    DSVS L1
+L2: PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/passo5_else_if.mvpOutput.txt --silent
+-1
+0
+1
+
+68 instruções executadas
+
+
+==================== DESAFIO 4.1 - do-while ====================
+
+$ python3 lab1_tds.py exemplos/desafio41_do_while.uc > saidas/nosso/desafio41_do_while.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/desafio41_do_while.mvpOutput.txt
+    INPP
+    AMEM 4	; i address: 0
+    CRCT 10
+    ARMZ 0,0	; i
+L1: CRVL 0,0	; i
+    IMPR
+    CRVL 0,0	; i
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; i
+    CRVL 0,0	; i
+    CRCT 3
+    CMME	; <
+    DSVF L2
+    DSVS L1
+L2: CRCT 0
+    ARMZ 0,0	; i
+L3: CRVL 0,0	; i
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; i
+    CRVL 0,0	; i
+    CRCT 3
+    CMME	; <
+    DSVF L4
+    DSVS L3
+L4: CRVL 0,0	; i
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/desafio41_do_while.mvpOutput.txt --silent
+10
+3
+
+45 instruções executadas
+
+$ python3 lab1_tds.py exemplos/desafio41_do_while_break.uc > saidas/nosso/desafio41_do_while_break.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/desafio41_do_while_break.mvpOutput.txt
+    INPP
+    AMEM 4	; i address: 0
+    CRCT 0
+    ARMZ 0,0	; i
+L1: CRVL 0,0	; i
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; i
+    CRVL 0,0	; i
+    CRCT 4
+    CMIG	; ==
+    DSVF L3
+    DSVS L2	; break
+L3: CRVL 0,0	; i
+    IMPR
+    CRCT 1
+    DSVF L2
+    DSVS L1
+L2: CRVL 0,0	; i
+    CRCT 10
+    MULT
+    IMPR
+    PARA
+FIM
+$ python3 mepa/mepa_pt.py --progfile saidas/nosso/desafio41_do_while_break.mvpOutput.txt --silent
+1
+2
+3
+40
+
+57 instruções executadas
+
+
+==================== DESAFIO 4.2 - read e blocos (fib.uc com entrada 10: esperado 10 e 55) ====================
+
+$ python3 lab1_tds.py exemplos/fib.uc > saidas/nosso/fib.mvpOutput.txt
+[codigo de saida: 0]
+$ cat saidas/nosso/fib.mvpOutput.txt
+    INPP
+    AMEM 4	; n address: 0
+    LEIT
+    ARMZ 0,0	; n
+    CRVL 0,0	; n
+    IMPR
+    AMEM 4	; a address: 4
+    AMEM 4	; b address: 8
+    AMEM 4	; t address: 12
+    AMEM 4	; i address: 16
+    CRCT 0
+    ARMZ 0,4	; a
+    CRCT 1
+    ARMZ 0,8	; b
+    CRCT 0
+    ARMZ 0,16	; i
+L1: CRVL 0,16	; i
+    CRVL 0,0	; n
+    CMME	; <
+    DSVF L2
+    CRVL 0,4	; a
+    CRVL 0,8	; b
+    SOMA
+    ARMZ 0,12	; t
+    CRVL 0,8	; b
+    ARMZ 0,4	; a
+    CRVL 0,12	; t
+    ARMZ 0,8	; b
+    CRVL 0,16	; i
+    CRCT 1
+    SOMA
+    ARMZ 0,16	; i
+    DSVS L1
+L2: CRVL 0,4	; a
+    IMPR
+    PARA
+FIM
+$ echo 10 | python3 mepa/mepa_pt.py --progfile saidas/nosso/fib.mvpOutput.txt --silent
+10
+55
+
+193 instruções executadas
+
+
+==================== DESAFIO 4.3 - comparacao estruturada (ver desafios/desafio_4_3_comparacao.md) ====================
+
+$ python3 comparar.py ../uc-full/examples/bool_expr.uc
+=== ../uc-full/examples/bool_expr.uc
+  nosso:      compilou
+  referência: compilou
+  código: só DMEM (nosso 15 x referência 17 instruções)
+      @@ -13,3 +13,5 @@
+       IMPR
+      -L1: PARA
+      +DMEM 4
+      +L1: DMEM 12
+      +PARA
+       FIM
+  MEPA nosso:      [1] em 14 instruções
+  MEPA referência: [1] em 18 instruções
+  resultado: mesma saída
+
+
+==================== DESAFIO 4.4 - auditoria do while gerado por IA (ver desafios/desafio_4_4_auditoria.md) ====================
+
+$ python3 desafios/auditoria_ia.py
+Programa: exemplos/passo5_while.uc
+    {
+      int k;
+      k = 1;
+      while (k <= 5) {
+        print(k);
+        k = k + 1;
+      }
+    }
+
+--- 1. Regra da IA, como está no roteiro
+  o compilador quebrou: NameError: name 'l2' is not defined
+
+--- 2. Regra da IA com l2 criado (erro 1 corrigido; erro 2 continua)
+  código gerado:
+    |     INPP
+    |     AMEM 4	; k address: 0
+    |     CRCT 1
+    |     ARMZ 0,0	; k
+    |     CRVL 0,0	; k
+    |     CRCT 5
+    |     CMEG	; <=
+    |     CRVL 0,0	; k
+    |     IMPR
+    |     CRVL 0,0	; k
+    |     CRCT 1
+    |     SOMA
+    |     ARMZ 0,0	; k
+    |     L1:
+    |     DSVF L2
+    |     DSVS L1
+    |     L2:
+    |     PARA
+    | FIM
+  MEPA: [1]  ERRO: Valor inválido encontrado durante a interpretação da instrução 13
+
+--- 3. lab1_tds.py (while_start + while_head + WHILE_PENDING)
+  código gerado:
+    |     INPP
+    |     AMEM 4	; k address: 0
+    |     CRCT 1
+    |     ARMZ 0,0	; k
+    | L1: CRVL 0,0	; k
+    |     CRCT 5
+    |     CMEG	; <=
+    |     DSVF L2
+    |     CRVL 0,0	; k
+    |     IMPR
+    |     CRVL 0,0	; k
+    |     CRCT 1
+    |     SOMA
+    |     ARMZ 0,0	; k
+    |     DSVS L1
+    | L2: PARA
+    | FIM
+  MEPA: [1 2 3 4 5] em 64 instruções
+
+
+==================== ERROS (mensagem com linha, sem KeyError, sem traceback) ====================
+
+$ python3 lab1_tds.py exemplos/passo1_erro_lexico.uc > saidas/nosso/passo1_erro_lexico.mvpOutput.txt
+linha 2: caractere ilegal '@'
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/passo3_erro_nao_declarada.uc > saidas/nosso/passo3_erro_nao_declarada.mvpOutput.txt
+linha 3: variável não declarada
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/passo3_erro_atribuicao.uc > saidas/nosso/passo3_erro_atribuicao.mvpOutput.txt
+linha 3: variável não declarada
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/passo3_erro_redeclarada.uc > saidas/nosso/passo3_erro_redeclarada.mvpOutput.txt
+linha 3: erro semântico: variável redeclarada a
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/passo3_erro_tipos.uc > saidas/nosso/passo3_erro_tipos.mvpOutput.txt
+linha 5: erro semântico: tipos bool e int são incompatíveis
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/passo4_erro_condicao.uc > saidas/nosso/passo4_erro_condicao.mvpOutput.txt
+linha 4: erro semântico: a expressão não tem valor booleano.
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/passo5_break_fora.uc > saidas/nosso/passo5_break_fora.mvpOutput.txt
+linha 4: erro semântico: break fora de um laço
+[codigo de saida: 1]
+
+$ python3 lab1_tds.py exemplos/erro_sintatico.uc > saidas/nosso/erro_sintatico.mvpOutput.txt
+linha 3: erro de sintaxe: token inesperado ;
+[codigo de saida: 1]
+
+
+==================== REFERENCIA - pipeline da Secao 11.1 (rotulo em linha propria + awk) ====================
+
+$ python3 ref_uc.py exemplos/passo5_while.uc > saidas/referencia/passo5_while.mvpOutput.txt
+$ cat saidas/referencia/passo5_while.mvpOutput.txt
+    INPP
+    AMEM 4	; k address: 0
+    AMEM 4	; temp (ponteiro)
+    CRCT 1
+    ARMZ 0,0	; k
+L1:
+    CRVL 0,0	; k
+    CRCT 5
+    CMEG	; <=
+    DSVF L2
+    AMEM 4	; temp (ponteiro)
+    CRVL 0,0	; k
+    IMPR
+    CRVL 0,0	; k
+    CRCT 1
+    SOMA
+    ARMZ 0,0	; k
+    DMEM 4
+    DSVS L1
+L2:
+    DMEM 8
+    PARA
+    FIM
+$ awk '...secao 11.1...' saidas/referencia/passo5_while.mvpOutput.txt > saidas/referencia/passo5_while.mepa
+$ python3 mepa/mepa_pt.py --progfile saidas/referencia/passo5_while.mepa --silent
+1
+2
+3
+4
+5
+
+76 instruções executadas
+
+
+# O awk perde um rotulo quando dois aparecem seguidos (fim de ifs aninhados):
+$ awk '...secao 11.1...' saidas/referencia/passo4_if_aninhado.mvpOutput.txt > saidas/referencia/passo4_if_aninhado.mepa
+$ python3 mepa/mepa_pt.py --progfile saidas/referencia/passo4_if_aninhado.mepa --silent
+Argumento inválido ou rótulo indefinido na linha  14
+# ref_uc.py --mepa faz a mesma conversao, mas insere NADA nesse caso:
+$ python3 ref_uc.py --mepa exemplos/passo4_if_aninhado.uc > saidas/referencia/passo4_if_aninhado.mepa
+$ python3 mepa/mepa_pt.py --progfile saidas/referencia/passo4_if_aninhado.mepa --silent
+1
+3
+
+26 instruções executadas
+
+
+==================== DIVERGENCIAS DE SEMANTICA (nosso x referencia, no MEPA oficial) ====================
+
+$ python3 comparar.py exemplos/passo5_break.uc exemplos/desafio41_do_while_break.uc exemplos/limitacao_nosso_amem_if.uc exemplos/limitacao_ref_blocos.uc
+=== exemplos/passo5_break.uc
+  nosso:      compilou
+  referência: compilou
+  código: difere (nosso 24 x referência 25 instruções)
+      @@ -12,3 +12,2 @@
+       DSVF L3
+      -DSVS L2
+       L3: CRVL 0,0
+      @@ -19,2 +18,3 @@
+       ARMZ 0,0
+      +DMEM 4
+       DSVS L1
+      @@ -22,2 +22,3 @@
+       IMPR
+      +DMEM 8
+       PARA
+  MEPA nosso:      [1 2 3] em 46 instruções
+  MEPA referência: [1 2 3 4 5 6] em 98 instruções
+  resultado: SAÍDAS DIFERENTES
+
+=== exemplos/desafio41_do_while_break.uc
+  nosso:      compilou
+  referência: compilou
+  código: difere (nosso 24 x referência 25 instruções)
+      @@ -12,5 +12,5 @@
+       DSVF L2
+      -DSVS L3
+       L2: CRVL 0,0
+       IMPR
+      +DMEM 4
+       CRCT 1
+      @@ -22,2 +22,3 @@
+       IMPR
+      +DMEM 8
+       PARA
+  MEPA nosso:      [1 2 3 40] em 57 instruções
+  MEPA referência: [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 ...] (666 valores)  ERRO: Número máximo de instruções executadas excedido (10000)
+  resultado: SAÍDAS DIFERENTES
+
+=== exemplos/limitacao_nosso_amem_if.uc
+  nosso:      compilou
+  referência: compilou
+  código: só DMEM (nosso 18 x referência 21 instruções)
+      @@ -9,2 +9,3 @@
+       ARMZ 0,4
+      +DMEM 8
+       L1: AMEM 4
+      @@ -16,2 +17,4 @@
+       IMPR
+      +DMEM 8
+      +DMEM 8
+       PARA
+  MEPA nosso:      [14] em 14 instruções
+  MEPA referência: [10] em 18 instruções
+  resultado: SAÍDAS DIFERENTES
+
+=== exemplos/limitacao_ref_blocos.uc
+  nosso:      compilou
+  referência: compilou
+  código: só DMEM (nosso 22 x referência 27 instruções)
+      @@ -7,2 +7,3 @@
+       ARMZ 0,4
+      +DMEM 8
+       AMEM 4
+      @@ -10,2 +11,3 @@
+       ARMZ 0,8
+      +DMEM 8
+       AMEM 4
+      @@ -13,2 +15,3 @@
+       ARMZ 0,12
+      +DMEM 8
+       AMEM 4
+      @@ -20,2 +23,4 @@
+       IMPR
+      +DMEM 8
+      +DMEM 8
+       PARA
+  MEPA nosso:      [6] em 21 instruções
+  MEPA referência: [2] em 31 instruções
+  resultado: SAÍDAS DIFERENTES
+
+RESUMO
+  programa                                 nosso    ref      código        mesma saída
+  passo5_break.uc                          ok       ok       difere        NAO
+  desafio41_do_while_break.uc              ok       ok       difere        NAO
+  limitacao_nosso_amem_if.uc               ok       ok       só DMEM       NAO
+  limitacao_ref_blocos.uc                  ok       ok       só DMEM       NAO

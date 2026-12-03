@@ -1,0 +1,86 @@
+DESAFIO 5.1 - o mesmo if-else com backpatch e com pilha de rótulos
+
+=== exemplos/if_else.uc
+    backpatch                    pilha de rótulos (--rotulos)
+        INPP                         INPP
+        AMEM 4  ; a address: 0       AMEM 4  ; a address: 0
+        LEIT                         LEIT
+        ARMZ 0,0    ; a              ARMZ 0,0    ; a
+        CRVL 0,0    ; a              CRVL 0,0    ; a
+        CRCT 0                       CRCT 0
+        CMMA    ; >                  CMMA    ; >
+        DSVF L1                      DSVF L1
+        CRCT 1                       CRCT 1
+        IMPR                         IMPR
+        DSVS L2                      DSVS L2
+    L1: CRCT 2                   L1: CRCT 2
+        IMPR                         IMPR
+    L2: DMEM 4  ; fim do bloco   L2: DMEM 4  ; fim do bloco
+        PARA                         PARA
+    FIM                          FIM
+    instruções iguais (rótulos renumerados): sim
+    MEPA (backpatch / rótulos): [5] -> 1 / 1; [-5] -> 2 / 2
+
+=== exemplos/if_aninhado.uc
+    backpatch                    pilha de rótulos (--rotulos)
+        INPP                         INPP
+        AMEM 4  ; a address: 0       AMEM 4  ; a address: 0
+        AMEM 4  ; b address: 4       AMEM 4  ; b address: 4
+        LEIT                         LEIT
+        ARMZ 0,0    ; a              ARMZ 0,0    ; a
+        LEIT                         LEIT
+        ARMZ 0,4    ; b              ARMZ 0,4    ; b
+        CRVL 0,0    ; a              CRVL 0,0    ; a
+        CRCT 1                       CRCT 1
+        CMIG    ; ==                 CMIG    ; ==
+        DSVF L3                      DSVF L1   *
+        CRVL 0,4    ; b              CRVL 0,4    ; b
+        CRCT 1                       CRCT 1
+        CMIG    ; ==                 CMIG    ; ==
+        DSVF L1                      DSVF L3   *
+        CRCT 11                      CRCT 11
+        IMPR                         IMPR
+        DSVS L2                      DSVS L4   *
+    L1: CRCT 10                  L3: CRCT 10   *
+        IMPR                         IMPR
+    L2: DSVS L4                  L4: DSVS L2   *
+    L3: CRCT 0                   L1: CRCT 0   *
+        IMPR                         IMPR
+    L4: DMEM 8  ; fim do bloco   L2: DMEM 8  ; fim do bloco   *
+        PARA                         PARA
+    FIM                          FIM
+    instruções iguais (rótulos renumerados): sim
+    MEPA (backpatch / rótulos): [1 1] -> 11 / 11; [1 0] -> 10 / 10; [0 1] -> 0 / 0
+
+=== exemplos/else_if.uc
+    backpatch                    pilha de rótulos (--rotulos)
+        INPP                         INPP
+        AMEM 4  ; a address: 0       AMEM 4  ; a address: 0
+        LEIT                         LEIT
+        ARMZ 0,0    ; a              ARMZ 0,0    ; a
+        CRVL 0,0    ; a              CRVL 0,0    ; a
+        CRCT 0                       CRCT 0
+        CMME    ; <                  CMME    ; <
+        DSVF L1                      DSVF L1
+        CRCT 1                       CRCT 1
+        INVR                         INVR
+        IMPR                         IMPR
+        DSVS L4                      DSVS L2   *
+    L1: CRVL 0,0    ; a          L1: CRVL 0,0    ; a
+        CRCT 0                       CRCT 0
+        CMIG    ; ==                 CMIG    ; ==
+        DSVF L2                      DSVF L3   *
+        CRCT 0                       CRCT 0
+        IMPR                         IMPR
+        DSVS L3                      DSVS L4   *
+    L2: CRCT 1                   L3: CRCT 1   *
+        IMPR                         IMPR
+    L3: NADA                     L4: NADA   *
+    L4: DMEM 4  ; fim do bloco   L2: DMEM 4  ; fim do bloco   *
+        PARA                         PARA
+    FIM                          FIM
+    instruções iguais (rótulos renumerados): sim
+    MEPA (backpatch / rótulos): [-3] -> -1 / -1; [0] -> 0 / 0; [8] -> 1 / 1
+
+* = linha em que só o nome do rótulo difere
+Conclusão: as duas técnicas geram o mesmo código.

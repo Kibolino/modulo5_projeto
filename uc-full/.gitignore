@@ -1,0 +1,14 @@
+# Build artifacts
+*.class
+bin/
+dist/
+
+# Generated output
+mvpOutput.txt
+parsing.log
+
+# IDE
+.vscode/
+
+# Kata process artifacts
+.kata/

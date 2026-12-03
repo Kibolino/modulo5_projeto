@@ -1,0 +1,101 @@
+$ cat fib.uc
+{ int n; int k; int f1; int f2; int f3;
+  read(n);
+  f1 = 0; f2 = 1; k = 1;
+  while (k <= n) {
+    f3 = f1 + f2;
+    f1 = f2;
+    f2 = f3;
+    k = k + 1;
+  }
+  print(n);
+  print(f1); }
+
+$ python3 lab3_gerador.py --pilha --remendos fib.uc > saidas/fib.mvpOutput.txt
+  [remendo] rótulo L1 posicionado na instrução 14
+  [remendo] instrução 17: DSVF ___   (pendente)
+  [remendo] rótulo L2 posicionado na instrução 31
+  [remendo] instrução 17: DSVF L2   (remendada)
+pilha balanceada: altura máxima 22; altura nos rótulos: L1=20, L2=20
+[codigo de saida: 0]
+$ cat saidas/fib.mvpOutput.txt
+    INPP
+    AMEM 4	; n address: 0
+    AMEM 4	; k address: 4
+    AMEM 4	; f1 address: 8
+    AMEM 4	; f2 address: 12
+    AMEM 4	; f3 address: 16
+    LEIT
+    ARMZ 0,0	; n
+    CRCT 0
+    ARMZ 0,8	; f1
+    CRCT 1
+    ARMZ 0,12	; f2
+    CRCT 1
+    ARMZ 0,4	; k
+L1: CRVL 0,4	; k
+    CRVL 0,0	; n
+    CMEG	; <=
+    DSVF L2
+    CRVL 0,8	; f1
+    CRVL 0,12	; f2
+    SOMA
+    ARMZ 0,16	; f3
+    CRVL 0,12	; f2
+    ARMZ 0,8	; f1
+    CRVL 0,16	; f3
+    ARMZ 0,12	; f2
+    CRVL 0,4	; k
+    CRCT 1
+    SOMA
+    ARMZ 0,4	; k
+    DSVS L1
+L2: CRVL 0,0	; n
+    IMPR
+    CRVL 0,8	; f1
+    IMPR
+    DMEM 20	; fim do bloco
+    PARA
+FIM
+
+$ echo 1 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile saidas/fib.mvpOutput.txt --silent
+1
+1
+
+41 instruções executadas
+
+
+$ echo 10 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile saidas/fib.mvpOutput.txt --silent
+10
+55
+
+194 instruções executadas
+
+
+$ echo 20 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile saidas/fib.mvpOutput.txt --silent
+20
+6765
+
+364 instruções executadas
+
+
+# Referência (uc-full), para comparação:
+$ python3 ../lab1_tds/ref_uc.py fib.uc > saidas/fib.referencia.txt
+$ echo 1 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile saidas/fib.referencia.mepa --silent
+1
+1
+
+44 instruções executadas
+
+$ echo 10 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile saidas/fib.referencia.mepa --silent
+10
+55
+
+215 instruções executadas
+
+$ echo 20 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile saidas/fib.referencia.mepa --silent
+20
+6765
+
+405 instruções executadas
+

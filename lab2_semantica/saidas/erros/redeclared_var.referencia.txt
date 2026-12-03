@@ -1,0 +1,1 @@
+erro semântico: variável redeclarada x

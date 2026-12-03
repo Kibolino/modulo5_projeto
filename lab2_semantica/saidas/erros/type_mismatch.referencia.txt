@@ -1,0 +1,1 @@
+linha 4: erro semântico: tipos int e bool são incompatíveis

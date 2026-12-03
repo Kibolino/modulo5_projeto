@@ -1,0 +1,54 @@
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 4	; b address: 4
+    AMEM 1	; t address: 8
+    AMEM 4	; temp (ponteiro)
+    CRCT 10
+    ARMZ 0,0	; a
+    CRCT 4
+    ARMZ 0,4	; b
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    CMMA	; >
+    CRVL 0,4	; b
+    CRCT 4
+    CMAG	; >=
+    CONJ	; &&
+    ARMZ 0,8	; t
+    CRVL 0,8	; t
+    DSVF L1
+    CRCT 1
+    IMPR
+    DSVS L2
+L1:
+    CRCT 0
+    IMPR
+L2:
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    CMIG	; ==
+    NEGA
+    CRCT 0
+    DISJ	; ||
+    DSVF L3
+    CRCT 1
+    IMPR
+    DSVS L4
+L3:
+    CRCT 0
+    IMPR
+L4:
+    CRVL 0,0	; a
+    CRCT 10
+    CMDG	; !=
+    DSVF L5
+    CRCT 1
+    IMPR
+    DSVS L6
+L5:
+    CRCT 0
+    IMPR
+L6:
+    DMEM 13
+    PARA
+    FIM

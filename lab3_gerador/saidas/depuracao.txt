@@ -1,0 +1,136 @@
+Tabelas de depuração do MEPA (--debug): i = instrução, s = topo da pilha
+
+$ python3 lab3_gerador.py exemplos/if_else.uc > /tmp/prog.mepa
+$ echo -5 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile /tmp/prog.mepa --silent --debug
+i=  0, s= -1:          INPP                  
+i=  1, s= -1:          AMEM 4	; a address: 0      
+i=  2, s=  3:          LEIT                  -5 (0)    
+i=  3, s=  4:          ARMZ 0,0	; a          0        
+i=  4, s=  3:          CRVL 0,0	; a          0        
+i=  5, s=  4:          CRCT 0                0 (0)    
+i=  6, s=  5:          CMMA	; >              -5 (0)    0 (0)    
+i=  7, s=  4:          DSVF L1               11        0 (0)    
+i= 11, s=  3:      L1: CRCT 2                2 (0)    
+i= 12, s=  4:          IMPR                  2 (0)    2
+
+i= 13, s=  3:      L2: DMEM 4	; fim do bloco      
+i= 14, s= -1:          PARA                  
+
+12 instruções executadas
+
+
+$ python3 lab3_gerador.py exemplos/dois_breaks.uc > /tmp/prog.mepa
+$ echo 3 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile /tmp/prog.mepa --silent --debug
+i=  0, s= -1:          INPP                  
+i=  1, s= -1:          AMEM 4	; k address: 0      
+i=  2, s=  3:          AMEM 4	; limite address: 4      
+i=  3, s=  7:          LEIT                  3 (0)    
+i=  4, s=  8:          ARMZ 0,4	; limite      4        
+i=  5, s=  7:          CRCT 0                0 (0)    
+i=  6, s=  8:          ARMZ 0,0	; k          0        
+i=  7, s=  7:      L1: CRCT 1                1 (0)    
+i=  8, s=  8:          DSVF L4               26        1 (0)    
+i=  9, s=  7:          CRVL 0,0	; k          0        
+i= 10, s=  8:          CRCT 1                1 (0)    
+i= 11, s=  9:          SOMA                  0 (0)    1 (0)    
+i= 12, s=  8:          ARMZ 0,0	; k          0        
+i= 13, s=  7:          CRVL 0,0	; k          0        
+i= 14, s=  8:          CRVL 0,4	; limite      4        
+i= 15, s=  9:          CMIG	; ==             1 (0)    3 (0)    
+i= 16, s=  8:          DSVF L2               18        0 (0)    
+i= 18, s=  7:      L2: CRVL 0,0	; k          0        
+i= 19, s=  8:          CRCT 5                5 (0)    
+i= 20, s=  9:          CMAG	; >=             1 (0)    5 (0)    
+i= 21, s=  8:          DSVF L3               23        0 (0)    
+i= 23, s=  7:      L3: CRVL 0,0	; k          0        
+i= 24, s=  8:          IMPR                  1 (0)    1
+
+i= 25, s=  7:          DSVS L1               7        
+i=  7, s=  7:      L1: CRCT 1                1 (0)    
+i=  8, s=  8:          DSVF L4               26        1 (0)    
+i=  9, s=  7:          CRVL 0,0	; k          0        
+i= 10, s=  8:          CRCT 1                1 (0)    
+i= 11, s=  9:          SOMA                  1 (0)    1 (0)    
+i= 12, s=  8:          ARMZ 0,0	; k          0        
+i= 13, s=  7:          CRVL 0,0	; k          0        
+i= 14, s=  8:          CRVL 0,4	; limite      4        
+i= 15, s=  9:          CMIG	; ==             2 (0)    3 (0)    
+i= 16, s=  8:          DSVF L2               18        0 (0)    
+i= 18, s=  7:      L2: CRVL 0,0	; k          0        
+i= 19, s=  8:          CRCT 5                5 (0)    
+i= 20, s=  9:          CMAG	; >=             2 (0)    5 (0)    
+i= 21, s=  8:          DSVF L3               23        0 (0)    
+i= 23, s=  7:      L3: CRVL 0,0	; k          0        
+i= 24, s=  8:          IMPR                  2 (0)    2
+
+i= 25, s=  7:          DSVS L1               7        
+i=  7, s=  7:      L1: CRCT 1                1 (0)    
+i=  8, s=  8:          DSVF L4               26        1 (0)    
+i=  9, s=  7:          CRVL 0,0	; k          0        
+i= 10, s=  8:          CRCT 1                1 (0)    
+i= 11, s=  9:          SOMA                  2 (0)    1 (0)    
+i= 12, s=  8:          ARMZ 0,0	; k          0        
+i= 13, s=  7:          CRVL 0,0	; k          0        
+i= 14, s=  8:          CRVL 0,4	; limite      4        
+i= 15, s=  9:          CMIG	; ==             3 (0)    3 (0)    
+i= 16, s=  8:          DSVF L2               18        1 (0)    
+i= 17, s=  7:          DSVS L4	; break       26        
+i= 26, s=  7:      L4: CRVL 0,0	; k          0        
+i= 27, s=  8:          CRCT 100              100 (0)    
+i= 28, s=  9:          MULT                  3 (0)    100 (0)    
+i= 29, s=  8:          IMPR                  300 (0)    300
+
+i= 30, s=  7:          DMEM 8	; fim do bloco      
+i= 31, s= -1:          PARA                  
+
+58 instruções executadas
+
+
+$ python3 lab3_gerador.py fib.uc > /tmp/prog.mepa
+$ echo 1 | python3 ../lab1_tds/mepa/mepa_pt.py --progfile /tmp/prog.mepa --silent --debug
+i=  0, s= -1:          INPP                  
+i=  1, s= -1:          AMEM 4	; n address: 0      
+i=  2, s=  3:          AMEM 4	; k address: 4      
+i=  3, s=  7:          AMEM 4	; f1 address: 8      
+i=  4, s= 11:          AMEM 4	; f2 address: 12      
+i=  5, s= 15:          AMEM 4	; f3 address: 16      
+i=  6, s= 19:          LEIT                  1 (0)    
+i=  7, s= 20:          ARMZ 0,0	; n          0        
+i=  8, s= 19:          CRCT 0                0 (0)    
+i=  9, s= 20:          ARMZ 0,8	; f1         8        
+i= 10, s= 19:          CRCT 1                1 (0)    
+i= 11, s= 20:          ARMZ 0,12	; f2        12        
+i= 12, s= 19:          CRCT 1                1 (0)    
+i= 13, s= 20:          ARMZ 0,4	; k          4        
+i= 14, s= 19:      L1: CRVL 0,4	; k          4        
+i= 15, s= 20:          CRVL 0,0	; n          0        
+i= 16, s= 21:          CMEG	; <=             1 (0)    1 (0)    
+i= 17, s= 20:          DSVF L2               31        1 (0)    
+i= 18, s= 19:          CRVL 0,8	; f1         8        
+i= 19, s= 20:          CRVL 0,12	; f2        12        
+i= 20, s= 21:          SOMA                  0 (0)    1 (0)    
+i= 21, s= 20:          ARMZ 0,16	; f3        16        
+i= 22, s= 19:          CRVL 0,12	; f2        12        
+i= 23, s= 20:          ARMZ 0,8	; f1         8        
+i= 24, s= 19:          CRVL 0,16	; f3        16        
+i= 25, s= 20:          ARMZ 0,12	; f2        12        
+i= 26, s= 19:          CRVL 0,4	; k          4        
+i= 27, s= 20:          CRCT 1                1 (0)    
+i= 28, s= 21:          SOMA                  1 (0)    1 (0)    
+i= 29, s= 20:          ARMZ 0,4	; k          4        
+i= 30, s= 19:          DSVS L1               14        
+i= 14, s= 19:      L1: CRVL 0,4	; k          4        
+i= 15, s= 20:          CRVL 0,0	; n          0        
+i= 16, s= 21:          CMEG	; <=             2 (0)    1 (0)    
+i= 17, s= 20:          DSVF L2               31        0 (0)    
+i= 31, s= 19:      L2: CRVL 0,0	; n          0        
+i= 32, s= 20:          IMPR                  1 (0)    1
+
+i= 33, s= 19:          CRVL 0,8	; f1         8        
+i= 34, s= 20:          IMPR                  1 (0)    1
+
+i= 35, s= 19:          DMEM 20	; fim do bloco      
+i= 36, s= -1:          PARA                  
+
+41 instruções executadas
+

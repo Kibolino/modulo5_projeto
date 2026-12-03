@@ -1,0 +1,38 @@
+    INPP
+    AMEM 4	; n address: 0
+    AMEM 4	; k address: 4
+    AMEM 4	; f1 address: 8
+    AMEM 4	; f2 address: 12
+    AMEM 4	; f3 address: 16
+    LEIT
+    ARMZ 0,0	; n
+    CRCT 0
+    ARMZ 0,8	; f1
+    CRCT 1
+    ARMZ 0,12	; f2
+    CRCT 1
+    ARMZ 0,4	; k
+L1: CRVL 0,4	; k
+    CRVL 0,0	; n
+    CMEG	; <=
+    DSVF L2
+    CRVL 0,8	; f1
+    CRVL 0,12	; f2
+    SOMA
+    ARMZ 0,16	; f3
+    CRVL 0,12	; f2
+    ARMZ 0,8	; f1
+    CRVL 0,16	; f3
+    ARMZ 0,12	; f2
+    CRVL 0,4	; k
+    CRCT 1
+    SOMA
+    ARMZ 0,4	; k
+    DSVS L1
+L2: CRVL 0,0	; n
+    IMPR
+    CRVL 0,8	; f1
+    IMPR
+    DMEM 20	; fim do bloco
+    PARA
+FIM

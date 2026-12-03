@@ -1,0 +1,37 @@
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 4	; b address: 4
+    AMEM 4	; temp (ponteiro)
+    CRCT 10
+    ARMZ 0,0	; a
+    CRCT 4
+    ARMZ 0,4	; b
+    CRVL 0,0	; a
+    CRCT 3
+    SUBT
+    CRCT 2
+    SUBT
+    IMPR
+    CRCT 100
+    CRCT 5
+    DIVI
+    CRCT 2
+    DIVI
+    IMPR
+    CRVL 0,0	; a
+    INVR
+    CRVL 0,4	; b
+    CRCT 2
+    MULT
+    SOMA
+    IMPR
+    CRVL 0,0	; a
+    CRVL 0,4	; b
+    SUBT
+    INVR
+    CRCT 2
+    MULT
+    IMPR
+    DMEM 12
+    PARA
+    FIM

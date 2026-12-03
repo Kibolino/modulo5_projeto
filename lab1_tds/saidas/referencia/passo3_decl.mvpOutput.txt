@@ -1,0 +1,7 @@
+    INPP
+    AMEM 4	; a address: 0
+    AMEM 8	; x address: 4
+    AMEM 4	; temp (ponteiro)
+    DMEM 16
+    PARA
+    FIM

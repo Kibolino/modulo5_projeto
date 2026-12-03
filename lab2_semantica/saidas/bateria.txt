@@ -1,0 +1,212 @@
+Bateria gerada por gerar_saidas.sh em 2026-11-03 00:31
+$ python3 bateria_erros.py
+Bateria do Lab 2 -- lab2_semantica.py
+
+PARTE 1 - os 7 programas de erro da referência (Seção 6)
+
+  [OK] break_outside_loop.uc   fase: semântica   esperado: "break fora"
+      nosso:      linha 3: erro semântico: break fora de um laço
+      referência: linha 3: erro semântico: break fora de um laço
+
+  [OK] comentario_nao_fechado.uc   fase: léxica   esperado: "comentário não fechado"
+      nosso:      linha 2: comentário não fechado
+      referência: linha 2: comentário não fechado
+
+  [OK] expoente_sem_digitos.uc   fase: léxica   esperado: "expoente sem dígitos"
+      nosso:      linha 3: expoente sem dígitos
+      referência: linha 3: expoente sem dígitos
+
+  [OK] redeclared_var.uc   fase: semântica   esperado: "redeclarada"
+      nosso:      linha 3: erro semântico: variável redeclarada x
+      referência: erro semântico: variável redeclarada x
+
+  [OK] tokens_after_block.uc   fase: sintática   esperado: "token inesperado"
+      nosso:      linha 3: erro de sintaxe: token inesperado após o fim do programa
+      referência: linha 3: erro de sintaxe: token inesperado após o fim do programa
+
+  [OK] type_mismatch.uc   fase: semântica   esperado: "incompatíveis"
+      nosso:      linha 3: erro semântico: tipos int e bool são incompatíveis
+      referência: linha 4: erro semântico: tipos int e bool são incompatíveis
+
+  [OK] undeclared_var.uc   fase: semântica   esperado: "nao declarada"
+      nosso:      linha 3: variável não declarada
+      referência: linha 3: variável não declarada
+
+  Resultado: 7/7
+
+PARTE 2 - os 13 programas válidos da referência continuam compilando
+
+  [OK] array_1d.uc                MEPA nosso [7] em 13 instruções | referência [7] em 16 instruções | igual
+  [OK] array_2d.uc                MEPA nosso [9] em 17 instruções | referência [9] em 20 instruções | igual
+  [OK] assign_int.uc              MEPA nosso [] em 5 instruções | referência [] em 7 instruções | igual
+  [OK] bool_expr.uc               MEPA nosso [1] em 14 instruções | referência [1] em 18 instruções | igual
+  [OK] do_while.uc                MEPA nosso [] em 31 instruções | referência [] em 39 instruções | igual
+  [OK] empty.uc                   MEPA nosso [] em 2 instruções | referência [] em 4 instruções | igual
+  [OK] pointer_basic.uc           MEPA nosso [] em 8 instruções | referência [] em 10 instruções | igual
+  [OK] print_int.uc               MEPA nosso [5] em 7 instruções | referência [5] em 9 instruções | igual
+  [OK] real_eof.uc                MEPA nosso []  ERRO: Argumento inválido ou rótulo indefinido na linha   1 | referência []  ERRO: Argumento inválido ou rótulo indefinido na linha   2 | igual
+  [OK] real_expo_comentarios.uc   MEPA nosso []  ERRO: Argumento inválido ou rótulo indefinido na linha   5 | referência []  ERRO: Argumento inválido ou rótulo indefinido na linha   6 | igual
+  [OK] real_expr.uc               MEPA nosso []  ERRO: Argumento inválido ou rótulo indefinido na linha   1 | referência []  ERRO: Argumento inválido ou rótulo indefinido na linha   2 | igual
+  [OK] record_basic.uc            MEPA nosso [10] em 13 instruções | referência [10] em 16 instruções | igual
+  [OK] record_two_fields.uc       MEPA nosso []  ERRO: Argumento inválido ou rótulo indefinido na linha  11 | referência []  ERRO: Argumento inválido ou rótulo indefinido na linha  17 | igual
+
+  Resultado: 13/13 compilam com a mesma execução da referência
+
+  (float: o MEPA 5.0 só aceita constantes inteiras, então CRCT 3.14 é recusado nos dois compiladores)
+
+PARTE 3 - casos próprios (exemplos/)
+
+  [OK] arranjo_soma.uc                aceito, MEPA [30]
+         referência: aceito
+  [OK] bool_logica.uc                 aceito, MEPA [1 1]
+         referência: aceito
+  [OK] char_aritmetica.uc             aceito, MEPA [98 195]
+         referência: linha 8: erro de sintaxe: token inesperado '
+  [OK] char_comparacao.uc             aceito, MEPA [1 2]
+         referência: linha 4: erro de sintaxe: token inesperado '
+  [OK] char_escape.uc                 aceito, MEPA [10 39 92 9 0]
+         referência: linha 4: erro de sintaxe: token inesperado '
+  [OK] char_float.uc                  aceito
+         referência: linha 4: erro de sintaxe: token inesperado '
+  [OK] char_literal.uc                aceito, MEPA [97], código contém "CRCT 97"
+         referência: linha 6: erro de sintaxe: token inesperado '
+  [OK] char_recebe_int.uc             aceito
+         referência: aceito
+  [OK] coercao_atribuicao.uc          aceito
+         referência: aceito
+  [OK] coercao_int_float.uc           aceito
+         referência: aceito
+  [OK] comparacao_float_conv.uc       aceito, código contém "CONV"
+         referência: aceito
+  [OK] copia_arranjo.uc               aceito, MEPA [7 9], código contém "ARVM 12"
+         referência: aceito
+  [OK] erro_and_int.uc                linha 3: erro semântico: operandos de && devem ser booleanos (semântica)
+         referência: linha 3: erro semântico: operandos de && devem ser booleanos
+  [OK] erro_arranjo_tamanho.uc        linha 3: erro semântico: tipos [3]int e [4]int são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos [3]int e [4]int são incompatíveis
+  [OK] erro_atribuicao_bool.uc        linha 3: erro semântico: tipos int e bool são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos int e bool são incompatíveis
+  [OK] erro_break_if.uc               linha 3: erro semântico: break fora de um laço (semântica)
+         referência: linha 3: erro semântico: break fora de um laço
+  [OK] erro_campo_inexistente.uc      linha 2: erro semântico: campo z não encontrado no registro (semântica)
+         referência: aceito
+  [OK] erro_campo_redeclarado.uc      linha 2: erro semântico: variável redeclarada a (semântica)
+         referência: erro semântico: variável redeclarada a
+  [OK] erro_char_escape.uc            linha 2: sequência de escape inválida '\q' (léxica)
+         referência: linha 2: erro de sintaxe: token inesperado '
+  [OK] erro_char_mais_bool.uc         linha 3: erro semântico: tipos char e bool são incompatíveis (semântica)
+         referência: linha 3: erro de sintaxe: token inesperado '
+  [OK] erro_char_mal_formado.uc       linha 3: literal de caractere mal formado (léxica)
+         referência: linha 3: erro de sintaxe: token inesperado '
+  [OK] erro_char_vazio.uc             linha 2: literal de caractere mal formado (léxica)
+         referência: linha 2: erro de sintaxe: token inesperado '
+  [OK] erro_compara_arranjo.uc        linha 3: erro semântico: tipos [3]int e [3]int não podem ser comparados (semântica)
+         referência: linha 3: erro semântico: tipos [] e [] são incompatíveis
+  [OK] erro_comparacao_bool_int.uc    linha 3: erro semântico: tipos bool e int são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos bool e int são incompatíveis
+  [OK] erro_fora_do_escopo.uc         linha 4: variável não declarada (semântica)
+         referência: linha 4: variável não declarada
+  [OK] erro_if_int.uc                 linha 4: erro semântico: a expressão não tem valor booleano. (semântica)
+         referência: linha 4: erro semântico: a expressão não tem valor booleano.
+  [OK] erro_indice_float.uc           linha 2: erro semântico: o índice do arranjo deve ser inteiro (semântica)
+         referência: linha 2: erro semântico: o índice do arranjo deve ser inteiro
+  [OK] erro_int_recebe_bool.uc        linha 4: erro semântico: tipos int e bool são incompatíveis (semântica)
+         referência: linha 4: erro semântico: tipos int e bool são incompatíveis
+  [OK] erro_menos_bool.uc             linha 2: erro semântico: o tipo de dado não é numérico. (semântica)
+         referência: linha 2: erro semântico: o tipo de dado não é numérico.
+  [OK] erro_nao_arranjo.uc            linha 2: erro semântico: a variável x não é um arranjo (semântica)
+         referência: linha 2: erro semântico: a variável x não é um arranjo
+  [OK] erro_nao_ponteiro.uc           linha 2: erro semântico: a variável x não é um ponteiro (semântica)
+         referência: class symbols.Type cannot be cast to class symbols.Pointer (symbols.Type and symbols.Pointer are in unnamed module of loader 'app')
+  [OK] erro_nao_registro.uc           linha 2: erro semântico: a variável x não é um registro (semântica)
+         referência: linha 2: erro semântico: a variável x não é um registro
+  [OK] erro_not_int.uc                linha 2: erro semântico: o tipo de dado não é booleano. (semântica)
+         referência: linha 2: erro semântico: o tipo de dado não é booleano.
+  [OK] erro_or_int.uc                 linha 2: erro semântico: operandos de || devem ser booleanos (semântica)
+         referência: linha 2: erro semântico: operandos de || devem ser booleanos
+  [OK] erro_ponteiro_tipo.uc          linha 3: erro semântico: tipos # of int e # of float são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos # of int e # of float são incompatíveis
+  [OK] erro_print_bool.uc             linha 3: erro semântico: a expressão deveria ter valor numérico (semântica)
+         referência: linha 3: erro semântico: a expressão deveria ter valor numérico
+  [OK] erro_print_ponteiro.uc         linha 3: erro semântico: a expressão deveria ter valor numérico (semântica)
+         referência: aceito
+  [OK] erro_read_bool.uc              linha 3: erro semântico: read exige uma variável numérica, não bool (semântica)
+         referência: aceito
+  [OK] erro_read_expressao.uc         linha 3: erro de sintaxe: token inesperado 1 (sintática)
+         referência: linha 3: variável não declarada
+  [OK] erro_redeclarada_escopo.uc     linha 3: erro semântico: variável redeclarada a (semântica)
+         referência: erro semântico: variável redeclarada a
+  [OK] erro_soma_bool.uc              linha 3: erro semântico: tipos int e bool são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos int e bool são incompatíveis
+  [OK] erro_soma_bool_bool.uc         linha 3: erro semântico: tipos bool e bool são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos bool e bool são incompatíveis
+  [OK] erro_soma_float_bool.uc        linha 3: erro semântico: tipos float e bool são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos float e bool são incompatíveis
+  [OK] erro_soma_ponteiro.uc          linha 3: erro semântico: tipos # of int e # of int são incompatíveis (semântica)
+         referência: linha 3: erro semântico: tipos # e # são incompatíveis
+  [OK] erro_while_int.uc              linha 2: erro semântico: a expressão não tem valor booleano. (semântica)
+         referência: linha 2: erro semântico: a expressão não tem valor booleano.
+  [OK] escopo_externo.uc              aceito, MEPA [5]
+         referência: aceito
+  [OK] escopo_offsets.uc              aceito, MEPA [1], código contém "a address: 4"
+         referência: aceito
+  [OK] ponteiro.uc                    aceito, MEPA [8]
+         referência: aceito
+  [OK] read_arranjo.uc                aceito, MEPA [20]
+         referência: aceito
+  [OK] registro_campos.uc             aceito, MEPA [3], código contém "CRCT 5"
+         referência: aceito
+  [OK] registro_offset.uc             aceito, código contém "r address: 4", "y address: 12"
+         referência: aceito
+
+  Resultado: 51/51
+
+PARTE 4 - Desafio 6.4: promoção de tipos (4 operadores x 16 pares)
+
+  [OK] char + char    esperado char   nosso char   | regra da IA: char
+  [OK] char + bool    esperado erro   nosso erro   | regra da IA: int  <- aceita indevidamente
+  [OK] char + int     esperado int    nosso int    | regra da IA: int
+  [OK] char + float   esperado float  nosso float  | regra da IA: float
+  [OK] bool + char    esperado erro   nosso erro   | regra da IA: int  <- aceita indevidamente
+  [OK] bool + bool    esperado erro   nosso erro   | regra da IA: bool  <- aceita indevidamente
+  [OK] bool + int     esperado erro   nosso erro   | regra da IA: int  <- aceita indevidamente
+  [OK] bool + float   esperado erro   nosso erro   | regra da IA: float  <- aceita indevidamente
+  [OK] int + char     esperado int    nosso int    | regra da IA: int
+  [OK] int + bool     esperado erro   nosso erro   | regra da IA: int  <- aceita indevidamente
+  [OK] int + int      esperado int    nosso int    | regra da IA: int
+  [OK] int + float    esperado float  nosso float  | regra da IA: float
+  [OK] float + char   esperado float  nosso float  | regra da IA: float
+  [OK] float + bool   esperado erro   nosso erro   | regra da IA: float  <- aceita indevidamente
+  [OK] float + int    esperado float  nosso float  | regra da IA: float
+  [OK] float + float  esperado float  nosso float  | regra da IA: float
+  operador -: 16/16 pares corretos
+  operador *: 16/16 pares corretos
+  operador /: 16/16 pares corretos
+
+  Programas da auditoria (nosso compilador x regra da IA no +):
+  [OK] 1. aceito indevidamente: int + bool
+         nosso: linha 2: erro semântico: tipos int e bool são incompatíveis
+         IA:    aceita
+  [OK] 1b. aceito indevidamente: bool + bool numa condição
+         nosso: linha 3: erro semântico: tipos bool e bool são incompatíveis
+         IA:    aceita
+  [OK] 2. rejeitado pelo motivo errado: o erro é apontado na atribuição
+         nosso: linha 4: erro semântico: tipos bool e bool são incompatíveis
+         IA:    linha 3: erro semântico: tipos int e bool são incompatíveis
+  [OK] 3. caso-limite com char: char + bool cai no 'senão é Int'
+         nosso: linha 3: erro semântico: tipos char e bool são incompatíveis
+         IA:    aceita
+  [OK] 3b. caso-limite com char: char + char -- (A) acerta por coincidência
+         nosso: aceita
+         IA:    aceita
+  [OK] 4. (B) também aceita float + bool
+         nosso: linha 2: erro semântico: tipos float e bool são incompatíveis
+         IA:    aceita
+  [OK] 5. (A) aceita até ponteiro + o mesmo ponteiro
+         nosso: linha 3: erro semântico: tipos # of int e # of int são incompatíveis
+         IA:    aceita
+
+  Resultado: 71/71
+
+Repetibilidade: 2 execuções, resultados idênticos
+RESUMO: erros da referência 7/7 | válidos 13/13 | casos próprios 51/51 | promoção (6.4) 71/71 | TUDO OK
