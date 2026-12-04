@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compilador µC: interface</title>
+<style>
+
+:root {
+  --fundo: #eef1f5; --painel: #ffffff; --painel2: #f7f8fa; --borda: #d3d9e1; --borda-leve: #edf0f4;
+  --texto: #18202b; --suave: #566173; --fraco: #8a94a3; --hover: #f1f4f8;
+  --acento: #1d5bd0; --acento-bg: #dfe9ff; --acento-forte: #b7cdfa;
+  --ok: #157347; --ok-bg: #e1f4e9; --erro: #c1272d; --erro-bg: #fde6e7;
+  --aviso: #9a5300; --aviso-bg: #fff0d4; --novo-bg: #e3f6e8;
+  --roxo: #7a35e0; --teal: #0b7480; --laranja: #b0430f; --verde: #23793a; --cinza: #5f6876;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --fs-mono: 14px; --lh: 21px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --fundo: #0e131a; --painel: #161c25; --painel2: #1b222c; --borda: #2c3542; --borda-leve: #212935;
+    --texto: #e4e9f0; --suave: #a7b1bf; --fraco: #6f7a89; --hover: #1e2631;
+    --acento: #7aa8ff; --acento-bg: #1c2b48; --acento-forte: #2c4a85;
+    --ok: #55c98f; --ok-bg: #132e20; --erro: #ff7d7d; --erro-bg: #3b1719;
+    --aviso: #f2b75c; --aviso-bg: #3a2a10; --novo-bg: #173322;
+    --roxo: #b79cff; --teal: #57d2da; --laranja: #ff9f68; --verde: #84d494; --cinza: #a3acb8;
+    color-scheme: dark;
+  }
+}
+:root[data-tema="escuro"] {
+  --fundo: #0e131a; --painel: #161c25; --painel2: #1b222c; --borda: #2c3542; --borda-leve: #212935;
+  --texto: #e4e9f0; --suave: #a7b1bf; --fraco: #6f7a89; --hover: #1e2631;
+  --acento: #7aa8ff; --acento-bg: #1c2b48; --acento-forte: #2c4a85;
+  --ok: #55c98f; --ok-bg: #132e20; --erro: #ff7d7d; --erro-bg: #3b1719;
+  --aviso: #f2b75c; --aviso-bg: #3a2a10; --novo-bg: #173322;
+  --roxo: #b79cff; --teal: #57d2da; --laranja: #ff9f68; --verde: #84d494; --cinza: #a3acb8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--fundo); color: var(--texto); font: 15px/1.4 var(--sans);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+button, select, input, textarea { font: inherit; color: inherit; }
+button {
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 6px;
+  padding: 4px 10px; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { background: var(--hover); }
+button:disabled { opacity: .45; cursor: default; }
+button.primario { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; }
+:root[data-tema="escuro"] button.primario { color: #0e131a; }
+button.primario:hover:not(:disabled) { filter: brightness(1.08); background: var(--acento); }
+select, input[type="text"] {
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 6px; padding: 4px 8px;
+}
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+kbd { font: 12px var(--mono); border: 1px solid var(--borda); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--painel2); }
+code { font-family: var(--mono); font-size: .93em; }
+
+/* --- topo e abas --- */
+.topo {
+  display: flex; align-items: center; gap: 10px; padding: 7px 14px; flex-wrap: wrap;
+  background: var(--painel); border-bottom: 1px solid var(--borda);
+}
+.marca { font-weight: 700; font-size: 17px; white-space: nowrap; }
+.marca span { font-weight: 500; color: var(--suave); }
+.topo label { color: var(--suave); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.espaco { flex: 1; }
+.pilula {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px;
+  font-size: 14px; border: 1px solid var(--borda); white-space: nowrap; max-width: 520px;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pilula.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 600; }
+.pilula.erro { background: var(--erro-bg); color: var(--erro); border-color: var(--erro); font-weight: 600; }
+.pilula.aviso { background: var(--aviso-bg); color: var(--aviso); border-color: var(--aviso); }
+.pilula.neutra { color: var(--suave); }
+.commit { font-family: var(--mono); font-size: 13px; }
+.abas { display: flex; gap: 4px; padding: 8px 14px 0; }
+.aba {
+  border: 1px solid var(--borda); border-bottom: none; background: transparent; color: var(--suave);
+  padding: 6px 16px; border-radius: 8px 8px 0 0; font-weight: 500;
+}
+.aba[aria-selected="true"] { background: var(--painel); color: var(--texto); font-weight: 700; box-shadow: 0 -2px 0 var(--acento) inset; }
+.aba .num { color: var(--fraco); font-weight: 400; margin-right: 4px; }
+main { flex: 1; min-height: 0; padding: 0 14px 12px; display: flex; }
+.tela { flex: 1; min-height: 0; min-width: 0; display: grid; gap: 8px; }
+.tela[hidden] { display: none; }
+
+/* --- painéis --- */
+.painel {
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 8px;
+  display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden;
+}
+.painel > header {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-height: 36px;
+  border-bottom: 1px solid var(--borda); background: var(--painel2);
+}
+.painel > header h2 { font-size: 14.5px; margin: 0; font-weight: 700; white-space: nowrap; }
+.painel > header .fase { font-size: 12px; color: var(--suave); border: 1px solid var(--borda); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+.painel > header .info { margin-left: auto; color: var(--suave); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.painel > header label { font-size: 13px; color: var(--suave); display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.corpo { flex: 1; min-height: 0; overflow: auto; }
+.vazio { color: var(--suave); padding: 14px; font-size: 14px; }
+.rodape { border-top: 1px solid var(--borda); padding: 6px 10px; font-size: 13px; color: var(--suave); background: var(--painel2); max-height: 40%; overflow: auto; }
+.rodape b { color: var(--texto); }
+
+/* --- grades das telas --- */
+#tela-compilacao {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, .86fr) minmax(0, 1.06fr) minmax(0, 1.1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, .46fr);
+  grid-template-areas: "fonte tokens arvore codigo" "erros erros simbolos tipos";
+}
+#p-fonte { grid-area: fonte; } #p-tokens { grid-area: tokens; } #p-arvore { grid-area: arvore; }
+#p-codigo { grid-area: codigo; } #p-erros { grid-area: erros; } #p-simbolos { grid-area: simbolos; }
+#p-tipos { grid-area: tipos; }
+#tela-traducao, #tela-execucao {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.controles {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; padding: 8px 12px;
+}
+.controles .grupo { display: inline-flex; align-items: center; gap: 4px; }
+.controles input[type="range"] { flex: 1; min-width: 200px; accent-color: var(--acento); }
+.controles .contador { font: 14px var(--mono); white-space: nowrap; min-width: 9ch; text-align: right; }
+.legenda { width: 100%; font-size: 14px; color: var(--suave); display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+.legenda b { color: var(--texto); }
+.legenda code { color: var(--texto); }
+
+/* --- fonte --- */
+.fonte { position: relative; flex: 1; min-height: 0; display: flex; font: var(--fs-mono)/var(--lh) var(--mono); }
+.calha {
+  flex: none; width: 58px; overflow: hidden; background: var(--painel2); color: var(--fraco);
+  border-right: 1px solid var(--borda); text-align: right; user-select: none;
+}
+.calha .dentro { padding: 8px 8px 40px 0; }
+.calha .n { height: var(--lh); white-space: nowrap; }
+.calha .n.erro { color: var(--erro); font-weight: 700; }
+.calha .n.atual { color: var(--acento); font-weight: 700; }
+.calha .n.sel { color: var(--acento); }
+.area { position: relative; flex: 1; min-width: 0; }
+.area pre, .area textarea {
+  position: absolute; inset: 0; margin: 0; padding: 8px 12px; border: 0; font: inherit;
+  white-space: pre; tab-size: 4; -moz-tab-size: 4; letter-spacing: 0; word-spacing: 0;
+}
+.area pre { overflow: hidden; color: var(--texto); pointer-events: none; }
+.area.leitura pre { overflow: auto; pointer-events: auto; }
+.area pre .dentro { display: inline-block; min-width: 100%; padding: 0 40px 40px 0; }
+.area textarea {
+  background: transparent; color: transparent; caret-color: var(--texto); resize: none; outline: none;
+  overflow: auto; overflow-wrap: normal;
+}
+.area textarea::selection { background: rgba(29, 91, 208, .28); color: transparent; }
+.ln { display: block; height: var(--lh); }
+.ln.erro { background: var(--erro-bg); }
+.ln.atual { background: var(--acento-bg); box-shadow: 3px 0 0 var(--acento) inset; }
+.ln.sel { background: var(--acento-bg); }
+.tk-kw { color: var(--roxo); } .tk-tipo { color: var(--teal); } .tk-num { color: var(--laranja); }
+.tk-char { color: var(--verde); } .tk-op, .tk-pont { color: var(--cinza); } .tk-coment { color: var(--fraco); }
+.d-sel { background: var(--acento-bg); } .d-sel-forte { background: var(--acento-forte); }
+.d-decl { background: var(--ok-bg); box-shadow: 0 -2px 0 var(--ok) inset; }
+.d-uso { background: var(--aviso-bg); box-shadow: 0 -2px 0 var(--aviso) inset; }
+.d-erro { text-decoration: underline wavy var(--erro); text-decoration-skip-ink: none; background: var(--erro-bg); }
+.d-lex { text-decoration: underline wavy var(--aviso); text-decoration-skip-ink: none; }
+.d-atual { background: var(--acento-forte); }
+
+/* --- tabelas --- */
+table.t { border-collapse: separate; border-spacing: 0; width: 100%; font: 13.5px/1.45 var(--mono); }
+table.t th {
+  position: sticky; top: 0; z-index: 1; background: var(--painel); text-align: left;
+  font: 600 12px var(--sans); color: var(--suave); border-bottom: 1px solid var(--borda); padding: 5px 6px;
+}
+table.t td { padding: 1px 6px; border-bottom: 1px solid var(--borda-leve); white-space: nowrap; }
+table.t td.num { text-align: right; color: var(--suave); }
+table.t td.quebra { white-space: normal; }
+table.t tr.clicavel { cursor: pointer; }
+table.t tr.clicavel:hover td { background: var(--hover); }
+table.t tr.rel td { background: var(--acento-bg); }
+table.t tr.sel td { background: var(--acento-forte); }
+table.t tr.apagado td { opacity: .42; }
+table.t tr.lexerro td { background: var(--aviso-bg); color: var(--aviso); font-family: var(--sans); }
+table.t tr.parou td { box-shadow: 0 2px 0 var(--erro) inset; }
+table.t tr.grupo td { background: var(--painel2); font: 600 12.5px var(--sans); color: var(--suave); padding-top: 4px; }
+.coment { color: var(--fraco); }
+.salto { color: var(--acento); text-decoration: underline dotted; cursor: pointer; }
+.selo { display: inline-block; font: 600 11px var(--sans); border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.selo.remendo { background: var(--aviso-bg); color: var(--aviso); border: 1px solid var(--aviso); }
+.selo.pend { background: var(--erro-bg); color: var(--erro); border: 1px solid var(--erro); }
+.selo.novo { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+.selo.atras { background: var(--painel2); color: var(--suave); border: 1px solid var(--borda); }
+.rotulo { color: var(--roxo); }
+.pendente { color: var(--erro); font-weight: 700; }
+
+/* --- árvore --- */
+.arvore { font: 13.5px/1.55 var(--mono); padding: 4px 0 20px; }
+.nl { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding-right: 10px; cursor: pointer; }
+.nl:hover { background: var(--hover); }
+.nl.rel { background: var(--acento-bg); }
+.nl.sel { background: var(--acento-forte); }
+.nl.erro .nt { color: var(--erro); }
+.nl .seta { width: 14px; flex: none; color: var(--fraco); text-align: center; }
+.nl .nt { color: var(--texto); }
+.nl .cad { color: var(--fraco); }
+.nl .tp { color: var(--teal); }
+.nl .tok { color: var(--suave); }
+.nl .lx { color: var(--laranja); }
+.nl .ls { color: var(--fraco); font-size: 12px; }
+.nl .ci { color: var(--fraco); font-size: 12px; }
+.guia { display: inline-block; flex: none; }
+
+/* --- erros --- */
+.diag { padding: 10px 14px; font-size: 15px; }
+.diag .titulo { font-size: 17px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.diag .titulo.ok { color: var(--ok); } .diag .titulo.erro { color: var(--erro); }
+.diag .msg { font-family: var(--mono); font-size: 15.5px; }
+.diag dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 10px 0 0; }
+.diag dt { color: var(--suave); } .diag dd { margin: 0; }
+.diag .lista { margin: 6px 0 0; padding-left: 18px; }
+.diag details { margin-top: 8px; }
+.diag summary { cursor: pointer; color: var(--suave); }
+.esperados code { background: var(--painel2); border: 1px solid var(--borda); border-radius: 4px; padding: 0 4px; margin: 0 2px; }
+
+/* --- execução --- */
+.pilha td.end { text-align: right; color: var(--suave); width: 1%; }
+.pilha td.val { text-align: right; font-weight: 700; }
+.pilha tr.topo-pilha td { box-shadow: 0 -2px 0 var(--acento) inset; }
+.pilha tr.escrita td { background: var(--novo-bg); }
+.pilha tr.temp td.nome { color: var(--aviso); }
+.pilha tr.folga td { color: var(--fraco); }
+.saida { font: 15px var(--mono); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.saida span { border: 1px solid var(--borda); border-radius: 4px; padding: 0 6px; background: var(--painel2); }
+.saida span.ultima { border-color: var(--ok); background: var(--ok-bg); }
+.subtitulo { font: 600 12.5px var(--sans); color: var(--suave); padding: 8px 12px 0; text-transform: uppercase; letter-spacing: .03em; }
+.entrada-mostra { font: 14px var(--mono); padding: 4px 12px 8px; }
+.entrada-mostra .lido { color: var(--fraco); text-decoration: line-through; }
+.verif { padding: 6px 12px; font-size: 14px; }
+.verif.ok { color: var(--ok); } .verif.erro { color: var(--erro); }
+.estado-exec { font-size: 15px; font-weight: 600; }
+.estado-exec.ok { color: var(--ok); } .estado-exec.erro { color: var(--erro); }
+
+/* --- ajuda --- */
+dialog { border: 1px solid var(--borda); border-radius: 10px; background: var(--painel); color: var(--texto); max-width: 760px; padding: 18px 22px; }
+dialog::backdrop { background: rgba(0, 0, 0, .35); }
+dialog h3 { margin: 0 0 8px; }
+dialog ul { padding-left: 20px; margin: 6px 0 12px; }
+
+/* --- um painel por linha --- */
+@media (max-width: 1150px) {
+  body { overflow: auto; }
+  main { flex: none; display: block; }
+  .tela { display: flex; flex-direction: column; }
+  .tela[hidden] { display: none; }
+  .painel { height: 460px; flex: none; }
+  .controles { flex: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca">Compilador µC <span>→ MEPA · interface (trilha D)</span></div>
+  <label>Exemplo <select id="exemplos" aria-label="Carregar um programa de exemplo"><option>carregando…</option></select></label>
+  <button id="bt-compilar" class="primario" title="Compilar agora (Ctrl+Enter)">Compilar</button>
+  <label title="Compila automaticamente enquanto você digita"><input type="checkbox" id="auto" checked> compilar ao digitar</label>
+  <span id="status" class="pilula neutra" role="status" aria-live="polite">iniciando…</span>
+  <span class="espaco"></span>
+  <span id="commit" class="pilula neutra commit" title="Commit em execução">commit …</span>
+  <button id="bt-tema" title="Alternar tema claro/escuro">Tema</button>
+  <button id="bt-ajuda" title="Ajuda e atalhos (F1)">? Ajuda</button>
+</header>
+
+<nav class="abas" role="tablist" aria-label="Telas">
+  <button class="aba" role="tab" id="aba-compilacao" aria-selected="true" aria-controls="tela-compilacao"><span class="num">1</span>Compilação: todas as fases</button>
+  <button class="aba" role="tab" id="aba-traducao" aria-selected="false" aria-controls="tela-traducao"><span class="num">2</span>Tradução passo a passo e backpatch</button>
+  <button class="aba" role="tab" id="aba-execucao" aria-selected="false" aria-controls="tela-execucao"><span class="num">3</span>Execução na MEPA</button>
+</nav>
+
+<main>
+<!-- ===================================================================== -->
+<section id="tela-compilacao" class="tela" role="tabpanel" aria-labelledby="aba-compilacao">
+  <div class="painel" id="p-fonte">
+    <header><h2>Programa µC</h2><span class="fase">fonte</span><span class="info" id="info-fonte"></span></header>
+    <div class="fonte" id="editor"></div>
+  </div>
+  <div class="painel" id="p-tokens">
+    <header><h2>Tokens</h2><span class="fase">análise léxica</span><span class="info" id="info-tokens"></span></header>
+    <div class="corpo" id="tokens"></div>
+  </div>
+  <div class="painel" id="p-arvore">
+    <header><h2>Árvore sintática</h2><span class="fase">análise sintática</span>
+      <span class="info"><label title="Mostra cadeias de regras unitárias (bool → join → … → factor) numa linha só"><input type="checkbox" id="compactar" checked> compactar</label>
+      <label title="Mostra listas recursivas (decls, stmts) como irmãos"><input type="checkbox" id="achatar" checked> achatar listas</label></span></header>
+    <div class="corpo" id="arvore"></div>
+    <div class="rodape" id="detalhe-no">Clique num nó para ver a regra, a redução e o código que ele gerou.</div>
+  </div>
+  <div class="painel" id="p-codigo">
+    <header><h2>Código MVP</h2><span class="fase">geração de código</span><span class="info" id="info-codigo"></span></header>
+    <div class="corpo" id="codigo"></div>
+  </div>
+  <div class="painel" id="p-erros">
+    <header><h2>Erros e diagnósticos</h2><span class="fase">todas as fases</span><span class="info" id="info-erros"></span></header>
+    <div class="corpo" id="erros"></div>
+  </div>
+  <div class="painel" id="p-simbolos">
+    <header><h2>Tabela de símbolos</h2><span class="fase">análise semântica</span><span class="info" id="info-simbolos"></span></header>
+    <div class="corpo" id="simbolos"></div>
+  </div>
+  <div class="painel" id="p-tipos">
+    <header><h2>Tipos sintetizados</h2><span class="fase">análise semântica</span><span class="info" id="info-tipos"></span></header>
+    <div class="corpo" id="tipos"></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="tela-traducao" class="tela" role="tabpanel" aria-labelledby="aba-traducao" hidden>
+  <div class="controles">
+    <span class="grupo">
+      <button id="tr-inicio" title="Início (Home)">⏮</button>
+      <button id="tr-ant" title="Redução anterior (←)">◀ anterior</button>
+      <button id="tr-prox" class="primario" title="Próxima redução (→)">próxima ▶</button>
+      <button id="tr-fim" title="Fim (End)">⏭</button>
+    </span>
+    <label title="Avançar até a próxima redução que emite código ou faz um remendo"><input type="checkbox" id="tr-pular" checked> pular reduções sem efeito</label>
+    <button id="tr-play" title="Animar">⏵ animar</button>
+    <input type="range" id="tr-slider" min="0" max="0" value="0" aria-label="Posição na tradução">
+    <span class="contador" id="tr-contador">0 / 0</span>
+    <div class="legenda" id="tr-legenda"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Programa µC</h2><span class="info" id="tr-info-fonte">trecho da redução atual</span></header>
+    <div class="fonte" id="tr-fonte"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Reduções (ordem do parser LALR)</h2><span class="info" id="tr-info-red"></span></header>
+    <div class="corpo" id="tr-reducoes"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Código em construção</h2><span class="info" id="tr-info-codigo"></span></header>
+    <div class="corpo" id="tr-codigo"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Pendências e remendos</h2><span class="info" id="tr-info-pend"></span></header>
+    <div class="corpo" id="tr-pendencias"></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="tela-execucao" class="tela" role="tabpanel" aria-labelledby="aba-execucao" hidden>
+  <div class="controles">
+    <label class="grupo" title="Valores lidos por read() (LEIT), separados por espaço">Entrada <input type="text" id="ex-entrada" size="18" placeholder="ex.: 5 3 9" aria-label="Entrada para LEIT"></label>
+    <button id="ex-executar" class="primario" title="Compilar e executar no MEPA oficial">▶ Executar</button>
+    <span class="grupo">
+      <button id="ex-inicio" title="Início (Home)">⏮</button>
+      <button id="ex-ant" title="Passo anterior (←)">◀ passo</button>
+      <button id="ex-prox" title="Próximo passo (→)">passo ▶</button>
+      <button id="ex-linha" title="Avançar até mudar a linha do fonte (↓)">próxima linha ⤵</button>
+      <button id="ex-fim" title="Fim (End)">⏭</button>
+    </span>
+    <button id="ex-play" title="Animar">⏵ animar</button>
+    <select id="ex-veloc" aria-label="Velocidade da animação"><option value="600">lento</option><option value="180" selected>médio</option><option value="40">rápido</option></select>
+    <input type="range" id="ex-slider" min="0" max="0" value="0" aria-label="Passo da execução">
+    <span class="contador" id="ex-contador">0 / 0</span>
+    <div class="legenda" id="ex-legenda"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Programa µC</h2><span class="info" id="ex-info-fonte"></span></header>
+    <div class="fonte" id="ex-fonte"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Código MVP</h2><span class="info" id="ex-info-codigo">▶ = próxima instrução</span></header>
+    <div class="corpo" id="ex-codigo"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Pilha M[0..s]</h2><span class="info"><label title="Um int ocupa 4 posições (AMEM 4), mas só a primeira guarda o valor"><input type="checkbox" id="ex-todas"> mostrar posições não usadas</label></span></header>
+    <div class="corpo" id="ex-pilha"></div>
+  </div>
+  <div class="painel">
+    <header><h2>Variáveis, entrada e saída</h2></header>
+    <div class="corpo" id="ex-vars"></div>
+  </div>
+</section>
+</main>
+
+<dialog id="ajuda" aria-labelledby="ajuda-titulo">
+  <h3 id="ajuda-titulo">Como usar</h3>
+  <p>Digite um programa µC no painel <b>Programa µC</b>. A cada alteração, o texto é compilado pelo compilador do Lab 3 (<code>lab3_gerador.py</code>, sem modificações). Todos os painéis mostram artefatos reais dessa compilação.</p>
+  <ul>
+    <li><b>Clique</b> num token, nó da árvore, instrução, símbolo ou tipo: o mesmo trecho é destacado em todos os painéis.</li>
+    <li><b>Tela 2</b>: a tradução redução a redução, com desvios pendentes (<code>___</code>) e os remendos do backpatch.</li>
+    <li><b>Tela 3</b>: a execução no MEPA 5.0 oficial, instrução a instrução, com a pilha rotulada pelos nomes das variáveis.</li>
+  </ul>
+  <h3>Atalhos</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd>: compilar agora · <kbd>Alt</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>: trocar de tela</li>
+    <li>Nas telas 2 e 3: <kbd>←</kbd> <kbd>→</kbd> passo, <kbd>Home</kbd> <kbd>End</kbd> início e fim, <kbd>↓</kbd> próxima linha do fonte (tela 3), <kbd>Espaço</kbd> animar</li>
+    <li>No editor, <kbd>Tab</kbd> insere espaços; para sair do editor com o teclado, use <kbd>Esc</kbd> e depois <kbd>Tab</kbd>.</li>
+  </ul>
+  <p style="color:var(--suave);font-size:14px">Cores sempre acompanham texto: erros têm ✖ e mensagem; pendências aparecem como <code>___</code> e "pendente".</p>
+  <form method="dialog"><button class="primario">Fechar</button></form>
+</dialog>
+
+<script>
+'use strict';
+/* ==============
+   Utilidades
+   ============== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const intervalo = (a, b) => { const r = []; for (let i = a; i < b; i++) r.push(i); return r; };
+const guarda = {
+  ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } },
+};
+
+async function api(caminho, dados) {
+  const op = dados === undefined ? { method: 'GET' }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) };
+  let r;
+  try { r = await fetch(caminho, op); }
+  catch (e) { throw new Error('o servidor não responde: rode "python3 modulo5_projeto/interface.py"'); }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error(`resposta inválida do servidor (HTTP ${r.status})`); }
+  if (!r.ok) throw new Error(j.erro || `HTTP ${r.status}`);
+  return j;
+}
+
+/* Categorias de token. */
+const KW = new Set(['IF', 'ELSE', 'WHILE', 'DO', 'BREAK', 'PRINT', 'READ', 'TRUE', 'FALSE', 'RECORD']);
+const TIPOS_BASICOS = new Set(['INT', 'FLOAT', 'CHAR', 'BOOL']);
+const OPS = new Set(['PLUS', 'MINUS', 'TIMES', 'DIVIDE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'AND', 'OR', 'NOT', 'ASSIGN', '#', '&', '.']);
+function catTok(tipo) {
+  if (KW.has(tipo)) return 'kw';
+  if (TIPOS_BASICOS.has(tipo)) return 'tipo';
+  if (tipo === 'ID') return 'id';
+  if (tipo === 'NUM' || tipo === 'REAL') return 'num';
+  if (tipo === 'CHARLIT') return 'char';
+  if (OPS.has(tipo)) return 'op';
+  return 'pont';
+}
+
+/* ==========
+   Estado
+   ========== */
+const E = {
+  info: null, exemplos: [], seq: 0,
+  comp: null,          // último resultado de /api/compilar (com índices)
+  fonteComp: null,     // o texto que gerou E.comp
+  sel: null,           // seleção atual {tipo, id}
+  arv: { compactar: true, achatar: true, fechados: new Set(), modelo: null },
+  tr: { pos: 0, max: 0, play: null },
+  ex: { dados: null, fonte: null, entrada: null, pos: 0, play: null, cps: null },
+  tela: 'compilacao',
+};
+
+/* ======================
+   Visão de código-fonte
+   ====================== */
+class VisaoFonte {
+  constructor(raiz, editavel) {
+    this.editavel = editavel;
+    this.texto = '';
+    this.calha = document.createElement('div');
+    this.calha.className = 'calha';
+    this.calhaDentro = document.createElement('div');
+    this.calhaDentro.className = 'dentro';
+    this.calha.append(this.calhaDentro);
+    this.area = document.createElement('div');
+    this.area.className = 'area' + (editavel ? '' : ' leitura');
+    this.pre = document.createElement('pre');
+    this.preDentro = document.createElement('div');
+    this.preDentro.className = 'dentro';
+    this.pre.append(this.preDentro);
+    this.area.append(this.pre);
+    raiz.append(this.calha, this.area);
+    this.linhaAtual = null;
+    if (editavel) {
+      this.ta = document.createElement('textarea');
+      this.ta.spellcheck = false;
+      this.ta.setAttribute('wrap', 'off');
+      this.ta.setAttribute('autocapitalize', 'off');
+      this.ta.setAttribute('autocomplete', 'off');
+      this.ta.setAttribute('aria-label', 'Programa µC');
+      this.area.append(this.ta);
+      this.ta.addEventListener('scroll', () => this.sincroniza());
+      let escapou = false;
+      this.ta.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') { escapou = true; return; }
+        if (ev.key === 'Tab' && !ev.shiftKey && !escapou && !ev.ctrlKey && !ev.altKey) {
+          ev.preventDefault();
+          const { selectionStart: a, selectionEnd: b, value: v } = this.ta;
+          this.ta.value = v.slice(0, a) + '  ' + v.slice(b);
+          this.ta.selectionStart = this.ta.selectionEnd = a + 2;
+          this.ta.dispatchEvent(new Event('input'));
+        }
+        if (ev.key !== 'Escape') escapou = false;
+      });
+    } else {
+      this.pre.addEventListener('scroll', () => { this.calha.scrollTop = this.pre.scrollTop; });
+    }
+  }
+  sincroniza() {
+    this.pre.scrollTop = this.ta.scrollTop;
+    this.pre.scrollLeft = this.ta.scrollLeft;
+    this.calha.scrollTop = this.ta.scrollTop;
+  }
+  valor() { return this.editavel ? this.ta.value : this.texto; }
+  define(texto) { this.texto = texto; if (this.editavel) this.ta.value = texto; }
+  pinta(tokens, decos, linhas, marcas) {
+    const texto = this.valor();
+    this.texto = texto;
+    const n = texto.length;
+    const cls = new Array(n);
+    for (const t of tokens || []) for (let i = Math.max(0, t.ini); i < t.fim && i < n; i++) cls[i] = 'tk-' + catTok(t.tipo);
+    const extra = new Array(n);
+    for (const d of decos || []) {
+      if (d.ini == null) continue;
+      const a = Math.max(0, d.ini), b = Math.min(n, Math.max(d.fim, d.ini + 1));
+      for (let i = a; i < b; i++) extra[i] = extra[i] ? extra[i] + ' ' + d.cls : d.cls;
+    }
+    const partes = [];
+    let linha = [], cur = null, buf = '', nl = 1;
+    const fecha = () => { if (buf) { linha.push(cur ? `<span class="${cur}">${esc(buf)}</span>` : esc(buf)); buf = ''; } };
+    for (let i = 0; i <= n; i++) {
+      const c = i < n ? texto[i] : '\n';
+      if (c === '\n') {
+        fecha();
+        const lc = linhas && linhas.get(nl);
+        partes.push(`<span class="ln${lc ? ' ' + lc : ''}" data-l="${nl}">${linha.join('')}</span>`);
+        linha = []; cur = null; nl++;
+        continue;
+      }
+      let k = cls[i] || ((c === ' ' || c === '\t') ? '' : 'tk-coment');
+      if (extra[i]) k = k ? k + ' ' + extra[i] : extra[i];
+      if (k !== cur) { fecha(); cur = k; }
+      buf += c;
+    }
+    this.preDentro.innerHTML = partes.join('');
+    const total = nl - 1;
+    const g = [];
+    for (let l = 1; l <= total; l++) {
+      const m = marcas && marcas.get(l);
+      g.push(m ? `<div class="n ${m.cls}" data-l="${l}" title="${esc(m.title || '')}">${esc(m.txt)} ${l}</div>`
+               : `<div class="n" data-l="${l}">${l}</div>`);
+    }
+    this.calhaDentro.innerHTML = g.join('');
+    this.linhaAtual = null;
+    if (this.editavel) this.sincroniza();
+  }
+  marcaLinha(l, rolar = true) {
+    if (this.linhaAtual != null) {
+      const v = this.preDentro.querySelector(`.ln[data-l="${this.linhaAtual}"]`);
+      if (v) v.classList.remove('atual');
+      const g = this.calhaDentro.querySelector(`.n[data-l="${this.linhaAtual}"]`);
+      if (g) { g.classList.remove('atual'); g.textContent = this.linhaAtual; }
+    }
+    this.linhaAtual = l;
+    if (l == null) return;
+    const v = this.preDentro.querySelector(`.ln[data-l="${l}"]`);
+    if (v) v.classList.add('atual');
+    const g = this.calhaDentro.querySelector(`.n[data-l="${l}"]`);
+    if (g) { g.classList.add('atual'); g.textContent = '▶ ' + l; }
+    if (rolar) this.rolaPara(l);
+  }
+  rolaPara(l) {
+    const alvo = (l - 1) * this.alturaLinha();
+    const caixa = this.editavel ? this.ta : this.pre;
+    const h = caixa.clientHeight;
+    if (alvo < caixa.scrollTop + 10 || alvo > caixa.scrollTop + h - 3 * this.alturaLinha()) {
+      caixa.scrollTop = Math.max(0, alvo - h / 3);
+      if (this.editavel) this.sincroniza(); else this.calha.scrollTop = this.pre.scrollTop;
+    }
+  }
+  alturaLinha() {
+    const l = this.preDentro.querySelector('.ln');
+    return l ? l.getBoundingClientRect().height || 21 : 21;
+  }
+}
+
+/* Tokens antigos ainda válidos enquanto o texto é editado. */
+function tokensReaproveitados(antigo, novo, tokens) {
+  if (!tokens || antigo == null) return [];
+  const m = Math.min(antigo.length, novo.length);
+  let p = 0;
+  while (p < m && antigo[p] === novo[p]) p++;
+  let s = 0;
+  while (s < m - p && antigo[antigo.length - 1 - s] === novo[novo.length - 1 - s]) s++;
+  const d = novo.length - antigo.length, limite = antigo.length - s;
+  const out = [];
+  for (const t of tokens) {
+    if (t.fim <= p) out.push(t);
+    else if (t.ini >= limite) out.push({ ini: t.ini + d, fim: t.fim + d, tipo: t.tipo });
+  }
+  return out;
+}
+
+/* O Python conta posições em pontos de código; o JavaScript, em unidades */
+function ajustaPosicoes(texto, c) {
+  if (!/[\uD800-\uDFFF]/.test(texto)) return;
+  const mapa = [];
+  let u = 0;
+  for (const ch of texto) { mapa.push(u); u += ch.length; }
+  mapa.push(u);
+  const f = p => (p == null ? p : (mapa[p] != null ? mapa[p] : u));
+  const ajusta = (o, a, b) => { if (o) { o[a] = f(o[a]); o[b] = f(o[b]); } };
+  c.tokens.forEach(t => ajusta(t, 'ini', 'fim'));
+  c.erros_lexicos.forEach(t => ajusta(t, 'ini', 'fim'));
+  c.nos.forEach(n => { if ('p0' in n) ajusta(n, 'p0', 'p1'); });
+  c.simbolos.forEach(s => ajusta(s, 'ini', 'fim'));
+  c.usos.forEach(x => ajusta(x, 'ini', 'fim'));
+  c.escopos.forEach(x => ajusta(x, 'p0', 'p1'));
+  ajusta(c.erro, 'ini', 'fim');
+}
+
+/* =================================
+   Índices derivados de compilação
+   ================================= */
+const ehInterno = (c, id) => c.nos[id] && c.nos[id].nt !== undefined;
+function nomeSimbolo(c, id) {
+  const n = c.nos[id];
+  if (n.nt !== undefined) return n.nt;
+  if (n.tok == null) return n.tipo || '?';
+  const t = c.tokens[n.tok];
+  return t.tipo.length === 1 ? `'${t.tipo}'` : t.tipo;
+}
+function regraDe(c, id) {
+  const n = c.nos[id];
+  const lado = n.f.length ? n.f.map(f => nomeSimbolo(c, f)).join(' ') : 'ε';
+  return `${n.nt} → ${lado}`;
+}
+function indexa(c) {
+  c.pai = new Int32Array(c.nos.length).fill(-1);
+  c.folhaDoTok = new Map();
+  c.redPorK = [];
+  for (const n of c.nos) {
+    if (n.f) { for (const f of n.f) c.pai[f] = n.id; c.redPorK[n.k] = n.id; }
+    else if (n.tok != null) c.folhaDoTok.set(n.tok, n.id);
+  }
+  c.usosDoSym = new Map();
+  for (const u of c.usos) {
+    if (u.simbolo == null) continue;
+    if (!c.usosDoSym.has(u.simbolo)) c.usosDoSym.set(u.simbolo, []);
+    c.usosDoSym.get(u.simbolo).push(u);
+  }
+  c.tokPorPos = new Map(c.tokens.map(t => [t.ini, t.i]));
+  c.code = c.ok ? c.codigo : c.codigo_parcial;
+  c.nivelEscopo = c.escopos.map(e => { let d = 0, p = e.pai; while (p != null) { d++; p = c.escopos[p].pai; } return d; });
+  c.erroPos = c.erro && c.erro.ini != null ? c.erro.ini : Infinity;
+}
+
+/* =================
+   Seleção cruzada
+   =================*/
+function tokensNoTrecho(c, a, b, alvo) {
+  for (const t of c.tokens) if (t.ini >= a && t.fim <= b) alvo.add(t.i);
+}
+function realces() {
+  const c = E.comp, s = E.sel;
+  const R = { spans: [], toks: new Set(), tokForte: new Set(), nos: new Set(), noForte: null,
+              instr: new Set(), instrForte: new Set(), sym: null, tipo: null, linha: null };
+  if (!c || !s) return R;
+  const doNo = (nid, forte) => {
+    const n = c.nos[nid];
+    R.noForte = nid;
+    if (n.p0 != null) { R.spans.push({ ini: n.p0, fim: n.p1, cls: forte ? 'd-sel-forte' : 'd-sel' }); tokensNoTrecho(c, n.p0, n.p1, R.toks); }
+    if (n.c0 !== undefined) {
+      intervalo(n.c0, n.c1).forEach(i => R.instr.add(i));
+      intervalo(n.cp, n.c1).forEach(i => R.instrForte.add(i));
+    }
+  };
+  if (s.tipo === 'tok') {
+    const t = c.tokens[s.id];
+    R.spans.push({ ini: t.ini, fim: t.fim, cls: 'd-sel-forte' });
+    R.tokForte.add(s.id);
+    const folha = c.folhaDoTok.get(s.id);
+    if (folha != null) {
+      R.noForte = folha;
+      const p = c.pai[folha];
+      if (p >= 0) { R.nos.add(p); const pn = c.nos[p]; intervalo(pn.cp, pn.c1).forEach(i => R.instrForte.add(i)); }
+    }
+  } else if (s.tipo === 'no') {
+    doNo(s.id);
+  } else if (s.tipo === 'instr') {
+    const ins = c.code[s.id];
+    if (ins && ins.no != null) doNo(ins.no, true);
+    R.instrForte = new Set([s.id]);
+    if (ins && ins.linha) R.linha = ins.linha;
+  } else if (s.tipo === 'sym') {
+    const sym = c.simbolos[s.id];
+    R.sym = s.id;
+    R.spans.push({ ini: sym.ini, fim: sym.fim, cls: 'd-decl' });
+    tokensNoTrecho(c, sym.ini, sym.fim, R.tokForte);
+    for (const u of c.usosDoSym.get(s.id) || []) {
+      if (u.ini != null) { R.spans.push({ ini: u.ini, fim: u.fim, cls: 'd-uso' }); tokensNoTrecho(c, u.ini, u.fim, R.toks); }
+    }
+    if (sym.categoria === 'variável') {
+      const ref = `0,${sym.desl}`;
+      c.code.forEach((ins, i) => { if (['CRVL', 'ARMZ', 'CREN'].includes(ins.op) && ins.arg === ref) R.instr.add(i); });
+      if (sym.amem != null) R.instrForte.add(sym.amem);
+    }
+    if (sym.no != null) R.nos.add(sym.no);
+  } else if (s.tipo === 'tipo') {
+    R.tipo = s.id;
+    const tp = c.tipos[s.id];
+    if (tp.no != null) doNo(tp.no);
+  }
+  return R;
+}
+
+function seleciona(sel, origem) {
+  E.sel = sel;
+  aplicaRealces(origem);
+}
+
+function aplicaRealces(origem) {
+  const c = E.comp;
+  if (!c) return;
+  const R = realces();
+  pintaEditor(R);
+  for (const tr of document.querySelectorAll('#tokens tr[data-t]')) {
+    const t = +tr.dataset.t;
+    tr.classList.toggle('sel', R.tokForte.has(t));
+    tr.classList.toggle('rel', !R.tokForte.has(t) && R.toks.has(t));
+  }
+  // árvore: garante que a linha do nó selecionado esteja visível
+  const M = E.arv.modelo;
+  if (M && R.noForte != null) {
+    let row = M.rowOf.get(R.noForte), mudou = false;
+    let p = row != null ? M.rows.get(row).pai : null;
+    while (p != null) { if (E.arv.fechados.delete(p)) mudou = true; p = M.rows.get(p).pai; }
+    if (mudou) renderArvore();
+  }
+  const rowsRel = new Set();
+  if (M) for (const nid of R.nos) { const r = M.rowOf.get(nid); if (r != null) rowsRel.add(r); }
+  const rowSel = M && R.noForte != null ? M.rowOf.get(R.noForte) : null;
+  for (const d of document.querySelectorAll('#arvore .nl')) {
+    const r = +d.dataset.n;
+    d.classList.toggle('sel', r === rowSel);
+    d.classList.toggle('rel', r !== rowSel && rowsRel.has(r));
+  }
+  for (const tr of document.querySelectorAll('#codigo tr[data-i]')) {
+    const i = +tr.dataset.i;
+    tr.classList.toggle('sel', R.instrForte.has(i));
+    tr.classList.toggle('rel', !R.instrForte.has(i) && R.instr.has(i));
+  }
+  for (const tr of document.querySelectorAll('#simbolos tr[data-s]')) tr.classList.toggle('sel', +tr.dataset.s === R.sym);
+  for (const tr of document.querySelectorAll('#tipos tr[data-p]')) tr.classList.toggle('sel', +tr.dataset.p === R.tipo);
+  detalheNo(R.noForte);
+  // rola cada painel até o item destacado
+  const rola = (sel, painel) => {
+    if (painel === origem) return true;
+    const e = document.querySelector(sel);
+    if (e) e.scrollIntoView({ block: 'nearest' });
+    return !!e;
+  };
+  rola('#tokens tr.sel', 'tokens') || rola('#tokens tr.rel', 'tokens');
+  rola('#arvore .nl.sel', 'arvore');
+  rola('#codigo tr.sel', 'codigo');
+  rola('#simbolos tr.sel', 'simbolos');
+  rola('#tipos tr.sel', 'tipos');
+  if (origem !== 'fonte') {
+    const alvo = R.spans.length ? linhaDaPos(E.fonteComp, R.spans[0].ini) : R.linha;
+    if (alvo) EDITOR.rolaPara(alvo);
+  }
+}
+
+function linhaDaPos(texto, pos) {
+  let l = 1;
+  for (let i = 0; i < pos && i < texto.length; i++) if (texto.charCodeAt(i) === 10) l++;
+  return l;
+}
+
+/* =========
+   Tela 1
+   ========= */
+let EDITOR, TR_FONTE, EX_FONTE;
+
+const ADJ_FASE = { 'léxica': 'léxico', 'sintática': 'sintático', 'semântica': 'semântico', 'interna': 'interno' };
+const erroDaFase = f => 'erro ' + (ADJ_FASE[f] || f);
+function decosDoErro(c) {
+  const decos = [];
+  for (const e of c.erros_lexicos) decos.push({ ini: e.ini, fim: e.fim, cls: 'd-lex' });
+  if (c.erro && c.erro.ini != null) decos.push({ ini: c.erro.ini, fim: Math.max(c.erro.fim, c.erro.ini + 1), cls: 'd-erro' });
+  return decos;
+}
+function marcasDoErro(c) {
+  const m = new Map(), linhas = new Map();
+  for (const e of c.erros_lexicos) m.set(e.linha, { txt: '⚠', cls: 'erro', title: e.msg });
+  if (c.erro && c.erro.linha) {
+    m.set(c.erro.linha, { txt: '✖', cls: 'erro', title: c.erro.msg });
+    linhas.set(c.erro.linha, 'erro');
+  }
+  return { m, linhas };
+}
+
+function pintaEditor(R) {
+  const c = E.comp;
+  const texto = EDITOR.valor();
+  if (!c || texto !== E.fonteComp) {
+    EDITOR.pinta(tokensReaproveitados(E.fonteComp, texto, c && c.tokens), [], null, null);
+    return;
+  }
+  const { m, linhas } = marcasDoErro(c);
+  if (R && R.linha && !linhas.has(R.linha)) linhas.set(R.linha, 'sel');
+  EDITOR.pinta(c.tokens, decosDoErro(c).concat(R ? R.spans : []), linhas, m);
+}
+
+function renderTokens() {
+  const c = E.comp, raiz = $('#tokens');
+  const errosPorPos = c.erros_lexicos.slice().sort((a, b) => a.ini - b.ini);
+  const linhas = [];
+  let k = 0;
+  const parou = c.erro && c.erro.fase === 'sintática' && c.erro.ini != null ? c.tokPorPos.get(c.erro.ini) : null;
+  for (const t of c.tokens) {
+    while (k < errosPorPos.length && errosPorPos[k].ini <= t.ini) {
+      linhas.push(`<tr class="lexerro"><td colspan="5">⚠ erro léxico: ${esc(errosPorPos[k].msg)}</td></tr>`); k++;
+    }
+    const valor = (t.tipo === 'CHARLIT') ? `${t.valor} (${esc(JSON.stringify(String.fromCharCode(t.valor)))})`
+      : (String(t.valor) !== t.lex ? esc(t.valor) : '');
+    const depois = !c.ok && t.ini > c.erroPos;
+    linhas.push(`<tr class="clicavel${depois ? ' apagado' : ''}${t.i === parou ? ' parou' : ''}" data-t="${t.i}"` +
+      `${t.i === parou ? ' title="o parser parou aqui"' : (depois ? ' title="depois do erro: não chegou a ser usado pelo parser"' : '')}>` +
+      `<td class="num">${t.i}</td><td class="num">${t.linha}:${t.col}</td>` +
+      `<td><span class="tk-${catTok(t.tipo)}">${esc(t.tipo)}</span>${t.i === parou ? ' <span class="selo pend">✖ parou</span>' : ''}</td>` +
+      `<td>${esc(t.lex.length > 40 ? t.lex.slice(0, 40) + '…' : t.lex)}</td><td>${valor}</td></tr>`);
+  }
+  while (k < errosPorPos.length) { linhas.push(`<tr class="lexerro"><td colspan="5">⚠ erro léxico: ${esc(errosPorPos[k].msg)}</td></tr>`); k++; }
+  raiz.innerHTML = `<table class="t"><thead><tr><th>#</th><th>lin:col</th><th>tipo</th><th>lexema</th><th>valor</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`;
+  $('#info-tokens').textContent = `${c.tokens.length} tokens` + (c.erros_lexicos.length ? ` · ${c.erros_lexicos.length} erro(s) léxico(s)` : '');
+}
+
+/* --- árvore modelo de exibição --- */
+function filhosExibidos(c, nid, rowId, M) {
+  const n = c.nos[nid];
+  if (!n.f) return [];
+  if (!E.arv.achatar) return n.f;
+  const restos = [];
+  let cur = n;
+  while (cur.f.length && ehInterno(c, cur.f[0]) && c.nos[cur.f[0]].nt === n.nt) {
+    restos.push(cur.f.slice(1));
+    cur = c.nos[cur.f[0]];
+    M.rowOf.set(cur.id, rowId);
+  }
+  if (cur === n) return n.f;
+  let out = [];
+  for (const f of cur.f) {
+    if (ehInterno(c, f) && c.nos[f].nt === 'empty' && !c.nos[f].f.length) M.rowOf.set(f, rowId);
+    else out.push(f);
+  }
+  for (let i = restos.length - 1; i >= 0; i--) out = out.concat(restos[i]);
+  return out;
+}
+function cadeia(c, nid) {
+  const ch = [nid];
+  if (!E.arv.compactar) return ch;
+  let cur = nid;
+  for (;;) {
+    const n = c.nos[cur];
+    if (!n.f || n.f.length !== 1 || !ehInterno(c, n.f[0])) break;
+    cur = n.f[0];
+    ch.push(cur);
+  }
+  return ch;
+}
+function modeloArvore(c) {
+  const M = { rows: new Map(), ordem: [], rowOf: new Map() };
+  const topos = c.ok ? (c.raiz != null ? [c.raiz] : []) : c.floresta.slice();
+  const pilha = [];
+  for (let i = topos.length - 1; i >= 0; i--) pilha.push([topos[i], null, 0]);
+  while (pilha.length) {
+    const [nid, pai, d] = pilha.pop();
+    const ch = cadeia(c, nid);
+    const row = { id: nid, cadeia: ch, pai, d, kids: [] };
+    M.rows.set(nid, row);
+    M.ordem.push(nid);
+    for (const x of ch) M.rowOf.set(x, nid);
+    if (pai != null) M.rows.get(pai).kids.push(nid);
+    const ks = filhosExibidos(c, ch[ch.length - 1], nid, M);
+    for (let i = ks.length - 1; i >= 0; i--) pilha.push([ks[i], nid, d + 1]);
+  }
+  return M;
+}
+function rotuloLinhas(n) {
+  if (n.l0 == null) return '';
+  return n.l0 === n.l1 ? `L${n.l0}` : `L${n.l0}–${n.l1}`;
+}
+function renderArvore() {
+  const c = E.comp, raiz = $('#arvore');
+  if (!E.arv.modelo) E.arv.modelo = modeloArvore(c);
+  const M = E.arv.modelo;
+  const html = [];
+  if (!c.ok) {
+    html.push(`<div class="vazio" style="padding:6px 12px">${c.floresta.length ? '✖ Compilação interrompida: abaixo, a <b>floresta parcial</b> que estava na pilha do parser no momento do erro.' : 'Nada foi reconhecido antes do erro.'}</div>`);
+  }
+  let pulaAte = Infinity;
+  for (const rid of M.ordem) {
+    const row = M.rows.get(rid);
+    if (row.d > pulaAte) continue;
+    pulaAte = Infinity;
+    const topo = c.nos[rid], base = c.nos[row.cadeia[row.cadeia.length - 1]];
+    const fechado = E.arv.fechados.has(rid);
+    if (fechado) pulaAte = row.d;
+    const recuo = `<span class="guia" style="width:${row.d * 16 + 6}px"></span>`;
+    if (topo.nt === undefined) {               // folha (token)
+      const t = topo.tok != null ? c.tokens[topo.tok] : null;
+      html.push(`<div class="nl" data-n="${rid}">${recuo}<span class="seta"> </span><span class="tok tk-${t ? catTok(t.tipo) : 'pont'}">${esc(t ? t.tipo : topo.tipo)}</span>` +
+        (t && t.lex !== t.tipo ? ` <span class="lx">${esc(t.lex)}</span>` : '') + (t ? ` <span class="ls">L${t.linha}</span>` : '') + `</div>`);
+      continue;
+    }
+    const temFilhos = row.kids.length > 0;
+    const nomes = row.cadeia.map(id => c.nos[id].nt);
+    const rotulo = nomes.length > 1
+      ? `<span class="cad" title="${esc(nomes.join(' › '))}">${esc(nomes[0])} ⋯</span> <span class="nt">${esc(nomes[nomes.length - 1])}</span>`
+      : `<span class="nt">${esc(nomes[0])}</span>`;
+    const tipo = topo.t || base.t;
+    const ninstr = topo.c1 - topo.c0;
+    const erro = row.cadeia.some(id => c.nos[id].e);
+    html.push(`<div class="nl${erro ? ' erro' : ''}" data-n="${rid}">${recuo}<span class="seta" data-toggle="${rid}">${temFilhos ? (fechado ? '▸' : '▾') : '·'}</span>` +
+      (erro ? '<span title="o erro foi detectado na ação desta regra">✖</span>' : '') + rotulo +
+      (tipo ? ` <span class="tp">: ${esc(tipo)}</span>` : '') +
+      (base.f.length === 0 ? ' <span class="ls">→ ε</span>' : '') +
+      ` <span class="ls">${rotuloLinhas(topo)}</span>` +
+      (ninstr > 0 ? ` <span class="ci">${ninstr} instr.</span>` : '') + `</div>`);
+  }
+  raiz.innerHTML = `<div class="arvore">${html.join('')}</div>`;
+  const internos = c.nos.filter(n => n.f).length;
+  $('#p-arvore header .info').title = `${internos} nós internos (reduções), ${c.nos.length - internos} folhas`;
+}
+function detalheNo(nid) {
+  const c = E.comp, box = $('#detalhe-no');
+  if (!c || nid == null) { box.innerHTML = 'Clique num nó para ver a regra, a redução e o código que ele gerou.'; return; }
+  const M = E.arv.modelo;
+  const rid = M ? M.rowOf.get(nid) : nid;
+  const row = M && M.rows.get(rid);
+  const ids = row ? row.cadeia : [nid];
+  const n = c.nos[ids[0]];
+  if (n.nt === undefined) {
+    const t = c.tokens[n.tok];
+    box.innerHTML = t ? `<b>Folha</b>: token <code>${esc(t.tipo)}</code> <code>${esc(t.lex)}</code>, linha ${t.linha}, coluna ${t.col}` : 'folha';
+    return;
+  }
+  const regras = ids.map(id => `<code>${esc(regraDe(c, id))}</code> <span title="ordem da redução no parser LALR">(redução nº ${c.nos[id].k})</span>`).join('<br>');
+  const cod = n.c1 > n.c0 ? `instruções ${n.c0}–${n.c1 - 1}` : 'nenhuma instrução';
+  const proprios = ids.map(id => c.nos[id]).filter(x => x.c1 > x.cp).map(x => `${x.cp}–${x.c1 - 1}`);
+  box.innerHTML = `${regras}<br><b>Linhas</b> ${rotuloLinhas(n) || '—'} · <b>Código da subárvore</b>: ${cod}` +
+    (proprios.length ? ` · <b>emitidas pela própria ação</b>: ${proprios.join(', ')}` : '') +
+    (n.t ? ` · <b>Tipo sintetizado</b>: <code>${esc(n.t)}</code>` : '');
+}
+
+function textoInstr(ins, mostrarPend) {
+  let arg = ins.arg;
+  if (arg == null && (ins.op === 'DSVS' || ins.op === 'DSVF')) arg = mostrarPend ? '<span class="pendente">___</span>' : '___';
+  else if (arg != null) arg = esc(arg);
+  return esc(ins.op) + (arg != null ? ' ' + arg : '');
+}
+function renderCodigo() {
+  const c = E.comp, raiz = $('#codigo');
+  if (!c.ok) {
+    const parc = c.codigo_parcial.map(ins => `<tr><td class="num">${ins.i}</td><td class="rotulo">${ins.rotulo ? esc(ins.rotulo) + ':' : ''}</td><td>${textoInstr(ins, true)}</td><td class="coment">${ins.coment ? esc(ins.coment) : ''}</td></tr>`).join('');
+    raiz.innerHTML = `<div class="vazio">✖ <b>Nenhum código gerado</b>: o programa tem erro. Como na linha de comando, nada é impresso.</div>` +
+      (c.codigo_parcial.length ? `<div class="vazio" style="padding-top:0"><details><summary>Instruções emitidas até o erro (${c.codigo_parcial.length}), depois descartadas</summary>` +
+        `<table class="t" style="margin-top:6px"><tbody>${parc}</tbody></table></details></div>` : '');
+    $('#info-codigo').textContent = 'sem código';
+    return;
+  }
+  const html = c.codigo.map(ins => {
+    let instr = esc(ins.op);
+    if (ins.op === 'DSVS' || ins.op === 'DSVF') {
+      instr += ` <span class="salto" data-alvo="${ins.destino}" title="vai para a instrução ${ins.destino}">${esc(ins.arg)}</span>`;
+      if (ins.pendente_k != null) instr += `<span class="selo remendo" title="emitido sem destino (pendente) na redução ${ins.pendente_k}; remendado (backpatch) na redução ${ins.remendo_k}">⟲ backpatch</span>`;
+      else if (ins.destino != null && ins.destino <= ins.i) instr += `<span class="selo atras" title="desvio para trás: o destino já existia quando foi emitido">↑ para trás</span>`;
+    } else if (ins.arg != null) instr += ' ' + esc(ins.arg);
+    return `<tr class="clicavel" data-i="${ins.i}"><td class="num">${ins.i}</td><td class="rotulo">${ins.rotulo ? esc(ins.rotulo) + ':' : ''}</td>` +
+      `<td>${instr}</td><td class="coment">${ins.coment ? esc(ins.coment) : ''}</td><td class="num" title="linha do fonte">${ins.linha || ''}</td>` +
+      `<td class="num" title="altura da pilha antes da instrução (verificador estático)">${ins.altura != null ? ins.altura : ''}</td></tr>`;
+  }).join('');
+  raiz.innerHTML = `<table class="t"><thead><tr><th>#</th><th>rótulo</th><th>instrução</th><th>comentário</th><th title="linha do fonte">lin</th><th title="altura estática da pilha">pilha</th></tr></thead><tbody>${html}</tbody></table>`;
+  const pend = c.codigo.filter(x => x.pendente_k != null).length;
+  $('#info-codigo').textContent = `${c.codigo.length} instruções + FIM · ${pend} remendo(s) · pilha máx. ${c.pilha ? c.pilha.maxima : '?'}`;
+}
+
+function renderErros() {
+  const c = E.comp, raiz = $('#erros');
+  const lex = c.erros_lexicos;
+  if (c.ok) {
+    raiz.innerHTML = `<div class="diag"><div class="titulo ok">✔ Nenhum erro: o programa foi aceito pelas três fases de análise.</div>` +
+      `<dl><dt>Léxica</dt><dd>${c.tokens.length} tokens</dd><dt>Sintática</dt><dd>${c.estatisticas.reducoes} reduções LALR, raiz <code>program</code></dd>` +
+      `<dt>Semântica</dt><dd>${c.simbolos.length} símbolo(s) em ${c.escopos.length} escopo(s); ${c.tipos.length} sínteses de tipo</dd>` +
+      `<dt>Código</dt><dd>${c.codigo.length} instruções; pilha balanceada em todos os caminhos (altura máxima ${c.pilha ? c.pilha.maxima : '?'})</dd>` +
+      `<dt>Tempo</dt><dd>${c.estatisticas.ms} ms no servidor</dd></dl></div>`;
+    $('#info-erros').textContent = 'nenhum erro';
+    return;
+  }
+  const e = c.erro;
+  const trecho = e.ini != null ? E.fonteComp.slice(e.ini, Math.min(e.fim, e.ini + 60)) : '';
+  const regra = e.regra ? `<dt>Regra</dt><dd>detectado na ação de <code>${esc(regraDe(c, e.regra.no))}</code></dd>` : '';
+  const esper = e.esperados && e.esperados.length
+    ? `<dt>O parser aceitaria</dt><dd class="esperados">${e.esperados.map(x => `<code>${esc(x)}</code>`).join(' ')}</dd>` : '';
+  const outros = lex.filter(x => x.msg !== e.msg);
+  raiz.innerHTML = `<div class="diag"><div class="titulo erro">✖ ${esc(erroDaFase(e.fase)).replace(/^e/, 'E')}${e.linha ? ` na linha ${e.linha}` : ''}</div>` +
+    `<div class="msg">${esc(e.msg)}</div>` +
+    `<dl><dt>Fase</dt><dd>${esc(e.fase)}</dd>${regra}` +
+    (trecho ? `<dt>Trecho</dt><dd><code>${esc(trecho)}</code>${e.fim - e.ini > 60 ? '…' : ''}</dd>` : '') + esper +
+    `<dt>Mensagem</dt><dd>idêntica à da linha de comando (<code>python3 lab3_gerador.py</code>)</dd></dl>` +
+    (outros.length ? `<details open><summary>Outros erros léxicos no texto (a compilação para no primeiro erro): ${outros.length}</summary><ul class="lista">${outros.map(x => `<li>${esc(x.msg)}</li>`).join('')}</ul></details>` : '') +
+    (e.detalhe ? `<details><summary>detalhe técnico</summary><pre>${esc(e.detalhe)}</pre></details>` : '') +
+    `<p><button id="ir-erro">ir para a linha ${e.linha || ''}</button></p></div>`;
+  $('#ir-erro').onclick = () => { if (e.linha) { EDITOR.rolaPara(e.linha); EDITOR.ta.focus(); if (e.ini != null) EDITOR.ta.setSelectionRange(e.ini, Math.max(e.ini, e.fim)); } };
+  $('#info-erros').textContent = `1 erro (fase ${e.fase})`;
+}
+
+function descreveTipoSimbolo(c, s) {
+  if (s.registro != null) {
+    const campos = c.simbolos.filter(x => x.escopo === s.registro).map(x => `${x.nome}: ${x.tipo}`).join(', ');
+    return `${esc(s.tipo)} <span class="coment">{ ${esc(campos)} }</span>`;
+  }
+  return esc(s.tipo);
+}
+function renderSimbolos() {
+  const c = E.comp, raiz = $('#simbolos');
+  if (!c.escopos.length) { raiz.innerHTML = '<div class="vazio">Nenhum escopo aberto.</div>'; $('#info-simbolos').textContent = ''; return; }
+  const linhas = [];
+  for (const esco of c.escopos) {
+    const d = c.nivelEscopo[esco.id];
+    const pad = `padding-left:${8 + d * 14}px`;
+    const fim = esco.l1 != null ? `–${esco.l1}` : ' (aberto)';
+    const desc = esco.tipo === 'registro' ? `registro · ${esco.uso} posições` : `bloco · ${esco.uso} posições${esco.folga ? ` + folga ${esco.folga}` : ''}`;
+    linhas.push(`<tr class="grupo"><td colspan="6" style="${pad}">Escopo ${esco.id} · ${desc} · L${esco.l0}${fim}${esco.pai != null ? ` · dentro do escopo ${esco.pai}` : ''}</td></tr>`);
+    for (const s of c.simbolos.filter(x => x.escopo === esco.id)) {
+      const usos = (c.usosDoSym.get(s.id) || []).length;
+      const obs = [];
+      if (s.sombra != null) obs.push(`sombreia ${esc(c.simbolos[s.sombra].nome)} do escopo ${c.simbolos[s.sombra].escopo}`);
+      if (s.categoria === 'campo') obs.push('campo (deslocamento relativo)');
+      linhas.push(`<tr class="clicavel" data-s="${s.id}"><td style="${pad}">${esc(s.nome)}</td><td>${descreveTipoSimbolo(c, s)}</td>` +
+        `<td class="num">${s.desl}</td><td class="num">${s.largura}</td><td class="num">${s.linha}</td><td class="num">${usos}</td>` +
+        `${obs.length ? `</tr><tr class="apagado"><td colspan="6" style="${pad};font-family:var(--sans);font-size:12px">↳ ${obs.join('; ')}</td>` : ''}</tr>`);
+    }
+  }
+  raiz.innerHTML = `<table class="t"><thead><tr><th>nome</th><th>tipo</th><th title="deslocamento (endereço relativo)">desl.</th><th title="largura em posições">larg.</th><th>lin</th><th>usos</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`;
+  $('#info-simbolos').textContent = `${c.simbolos.length} símbolo(s), ${c.escopos.length} escopo(s)`;
+}
+
+function renderTipos() {
+  const c = E.comp, raiz = $('#tipos');
+  if (!c.tipos.length) { raiz.innerHTML = '<div class="vazio">Nenhuma síntese de tipo registrada.</div>'; $('#info-tipos').textContent = ''; return; }
+  const html = c.tipos.map((t, i) => `<tr class="clicavel" data-p="${i}"><td class="num">${t.linha}</td><td>${esc(t.regra)}</td>` +
+    `<td>${t.operandos.length ? '(' + t.operandos.map(esc).join(', ') + ') ' : ''}→ <b>${esc(t.resultado)}</b></td></tr>`).join('');
+  raiz.innerHTML = `<table class="t"><thead><tr><th>lin</th><th>regra</th><th>operandos → resultado</th></tr></thead><tbody>${html}</tbody></table>`;
+  $('#info-tipos').textContent = `${c.tipos.length} sínteses`;
+}
+
+function renderCompilacao() {
+  const c = E.comp;
+  E.arv.modelo = null;
+  renderTokens(); renderArvore(); renderCodigo(); renderErros(); renderSimbolos(); renderTipos();
+  aplicaRealces();
+  $('#info-fonte').textContent = `${E.fonteComp.split('\n').length} linhas`;
+  const st = $('#status');
+  if (c.ok) { st.className = 'pilula ok'; st.textContent = `✔ compilado: ${c.codigo.length} instruções · ${c.estatisticas.ms} ms`; }
+  else { st.className = 'pilula erro'; st.textContent = `✖ ${erroDaFase(c.erro.fase)}${c.erro.linha ? ' na linha ' + c.erro.linha : ''}`; }
+}
+
+/* ===========
+   Compilar
+   =========== */
+let temporizador = null;
+async function compilarAgora() {
+  clearTimeout(temporizador);
+  const fonte = EDITOR.valor();
+  const seq = ++E.seq;
+  const st = $('#status');
+  st.className = 'pilula neutra'; st.textContent = '… compilando';
+  try {
+    const r = await api('/api/compilar', { fonte });
+    if (seq !== E.seq) return;
+    ajustaPosicoes(fonte, r);
+    indexa(r);
+    E.comp = r; E.fonteComp = fonte; E.sel = null;
+    E.arv.fechados.clear();
+    renderCompilacao();
+    preparaTraducao();
+    invalidaExecucao();
+    if (E.tela === 'execucao' && r.ok) executar();
+  } catch (e) {
+    if (seq !== E.seq) return;
+    st.className = 'pilula erro'; st.textContent = '✖ ' + e.message;
+  }
+}
+function aoDigitar() {
+  guarda.gravar('uc-fonte', EDITOR.valor());
+  pintaEditor(null);
+  const st = $('#status');
+  if (EDITOR.valor() !== E.fonteComp) { st.className = 'pilula aviso'; st.textContent = '✎ alterado (não compilado)'; }
+  clearTimeout(temporizador);
+  if ($('#auto').checked) temporizador = setTimeout(compilarAgora, 350);
+}
+
+/* ========
+   Tela 2
+   ======== */
+function preparaTraducao() {
+  const c = E.comp;
+  TR_FONTE.define(E.fonteComp);
+  TR_FONTE.pinta(c.tokens, decosDoErro(c), marcasDoErro(c).linhas, marcasDoErro(c).m);
+  const K = c.estatisticas.reducoes;
+  E.tr.max = c.ok ? K + 1 : K;    
+  const sl = $('#tr-slider');
+  sl.max = E.tr.max;
+  // reduções
+  const reds = [];
+  for (let k = 0; k < K; k++) {
+    const nid = c.redPorK[k];
+    if (nid == null) continue;
+    const n = c.nos[nid];
+    const emite = n.c1 > n.cp ? ` <span class="ci" style="color:var(--ok)">+${n.c1 - n.cp}</span>` : '';
+    reds.push(`<tr data-k="${k}" class="clicavel${n.e ? ' parou' : ''}"><td class="num">${k}</td><td>${esc(regraDe(c, nid))}${emite}${n.e ? ' <span class="selo pend">✖ erro</span>' : ''}</td><td class="num">${n.l0 != null ? n.l0 : ''}</td></tr>`);
+  }
+  $('#tr-reducoes').innerHTML = `<table class="t"><thead><tr><th>k</th><th>regra reduzida</th><th>lin</th></tr></thead><tbody>${reds.join('')}</tbody></table>`;
+  // código
+  const cod = c.code.map(ins => `<tr data-i="${ins.i}"><td class="num">${ins.i}</td><td class="rotulo">${ins.rotulo ? esc(ins.rotulo) + ':' : ''}</td><td class="ins"></td><td class="coment">${ins.coment ? esc(ins.coment) : ''}</td></tr>`).join('');
+  $('#tr-codigo').innerHTML = `<table class="t"><thead><tr><th>#</th><th>rótulo</th><th>instrução</th><th>comentário</th></tr></thead><tbody>${cod}</tbody></table>`;
+  $('#tr-info-red').textContent = `${K} reduções`;
+  const inicial = E.tr.pos <= E.tr.max ? E.tr.pos : 0;
+  vaiTraducao(inicial, false);
+}
+function efeitoNaPos(c, pos) {
+  if (pos === 0 || pos > c.estatisticas.reducoes) return true;
+  const k = pos - 1, nid = c.redPorK[k];
+  if (nid == null) return false;
+  const n = c.nos[nid];
+  return n.c1 > n.cp || c.remendos.some(ev => ev.k === k) || n.e;
+}
+function vaiTraducao(pos, rolar = true) {
+  const c = E.comp;
+  if (!c) return;
+  pos = Math.max(0, Math.min(E.tr.max, pos));
+  E.tr.pos = pos;
+  $('#tr-slider').value = pos;
+  const K = c.estatisticas.reducoes;
+  $('#tr-contador').textContent = `${pos} / ${E.tr.max}`;
+  const k = pos - 1;
+  const nid = pos >= 1 && pos <= K ? c.redPorK[k] : null;
+  const no = nid != null ? c.nos[nid] : null;
+  // legenda
+  let leg;
+  if (pos === 0) leg = `<b>Início</b>: o driver emitiu <code>INPP</code>; o parser ainda não reduziu nada.`;
+  else if (pos > K) leg = `<b>Fim</b>: a análise terminou; o driver emitiu <code>PARA</code>, conferiu que nenhum desvio ficou sem destino e verificou a pilha.`;
+  else leg = `<b>Redução ${k}</b>: <code>${esc(regraDe(c, nid))}</code>${no.l0 != null ? ` · linha ${no.l0}${no.l1 !== no.l0 ? '–' + no.l1 : ''}` : ''}` +
+    (no.c1 > no.cp ? ` · emitiu ${no.c1 - no.cp} instrução(ões)` : ' · não emitiu código') +
+    (no.e ? ` · <span style="color:var(--erro)">✖ ${esc(c.erro.msg)}</span>` : '');
+  if (!c.ok && pos === E.tr.max && !(no && no.e)) leg += ` · <span style="color:var(--erro)">✖ a análise parou aqui: ${esc(c.erro.msg)}</span>`;
+  $('#tr-legenda').innerHTML = leg;
+  // fonte: trecho do nó reduzido
+  if (no && no.p0 != null) {
+    TR_FONTE.pinta(c.tokens, decosDoErro(c).concat([{ ini: no.p0, fim: no.p1, cls: 'd-atual' }]), null, marcasDoErro(c).m);
+    TR_FONTE.marcaLinha(no.l0, rolar);
+  } else {
+    TR_FONTE.pinta(c.tokens, decosDoErro(c), null, marcasDoErro(c).m);
+  }
+  // reduções
+  for (const tr of document.querySelectorAll('#tr-reducoes tr[data-k]')) {
+    const kk = +tr.dataset.k;
+    tr.classList.toggle('sel', kk === k);
+    tr.classList.toggle('apagado', kk > k);
+  }
+  if (rolar) { const s = document.querySelector('#tr-reducoes tr.sel'); if (s) s.scrollIntoView({ block: 'center' }); }
+  // código em construção
+  let novas = 0, pendentes = [];
+  for (const tr of document.querySelectorAll('#tr-codigo tr[data-i]')) {
+    const ins = c.code[+tr.dataset.i];
+    const visivel = ins.k + 1 <= pos;
+    tr.hidden = !visivel;
+    if (!visivel) continue;
+    const ehNova = ins.k === k;
+    if (ehNova) novas++;
+    let cel = esc(ins.op), selo = '';
+    if (ins.op === 'DSVS' || ins.op === 'DSVF') {
+      const remendado = ins.remendo_k != null && ins.remendo_k <= k;
+      if (ins.pendente_k != null && !remendado) {
+        cel += ' <span class="pendente">___</span>'; selo = '<span class="selo pend">pendente</span>';
+        pendentes.push(ins);
+      } else {
+        cel += ' ' + esc(ins.arg == null ? '___' : ins.arg);
+        if (ins.remendo_k === k) selo = '<span class="selo remendo">⟲ remendado agora</span>';
+        else if (ins.pendente_k != null) selo = `<span class="selo remendo" title="remendado na redução ${ins.remendo_k}">⟲ k=${ins.remendo_k}</span>`;
+      }
+    } else if (ins.arg != null) cel += ' ' + esc(ins.arg);
+    if (ehNova) selo += '<span class="selo novo">novo</span>';
+    tr.querySelector('.ins').innerHTML = cel + selo;
+    tr.classList.toggle('sel', ehNova || ins.remendo_k === k);
+  }
+  $('#tr-info-codigo').textContent = `${c.code.filter(x => x.k + 1 <= pos).length} instruções` + (novas ? ` · +${novas} nesta redução` : '');
+  if (rolar) { const s = document.querySelector('#tr-codigo tr.sel:not([hidden])'); if (s) s.scrollIntoView({ block: 'nearest' }); }
+  // pendências e eventos
+  const evs = c.remendos.filter(ev => ev.k != null && ev.k <= k);
+  const descr = ev => {
+    if (ev.tipo === 'pendente') return `instr. ${ev.instr}: <code>${esc(ev.op)} ___</code> emitido <b>sem destino</b>${ev.coment ? ` (${esc(ev.coment)})` : ''}`;
+    if (ev.tipo === 'rotulo') return `rótulo <code>${esc(ev.rotulo)}</code> criado e posicionado na próxima instrução`;
+    if (ev.tipo === 'backpatch') return `<b>backpatch</b>([${ev.lista.join(', ')}], <code>${esc(ev.rotulo)}</code>)`;
+    return `instr. ${ev.instr}: <code>___</code> → <code>${esc(ev.rotulo)}</code> (remendo)`;
+  };
+  const pend = pendentes.length
+    ? pendentes.map(ins => `<tr><td class="num">${ins.i}</td><td><code>${esc(ins.op)} ___</code></td><td class="quebra">linha ${ins.linha || '?'}${ins.coment ? ', ' + esc(ins.coment) : ''}; espera um rótulo que ainda não existe</td></tr>`).join('')
+    : '<tr><td colspan="3" class="quebra" style="font-family:var(--sans);color:var(--suave)">Nenhum desvio pendente neste ponto.</td></tr>';
+  const hist = evs.length
+    ? evs.map(ev => `<tr class="${ev.k === k ? 'sel' : ''}"><td class="num">${ev.k}</td><td class="quebra" style="font-family:var(--sans)">${descr(ev)}</td></tr>`).join('')
+    : '<tr><td colspan="2" class="quebra" style="font-family:var(--sans);color:var(--suave)">Ainda nenhum evento de backpatch.</td></tr>';
+  $('#tr-pendencias').innerHTML = `<div class="subtitulo">Desvios pendentes agora (${pendentes.length})</div>` +
+    `<table class="t"><tbody>${pend}</tbody></table><div class="subtitulo">Histórico: pendências, rótulos e remendos</div>` +
+    `<table class="t"><thead><tr><th>k</th><th>evento</th></tr></thead><tbody>${hist}</tbody></table>`;
+  $('#tr-info-pend').textContent = `${pendentes.length} pendente(s)`;
+  if (rolar) { const s = document.querySelector('#tr-pendencias tr.sel'); if (s) s.scrollIntoView({ block: 'nearest' }); }
+}
+function passoTraducao(d) {
+  const c = E.comp;
+  if (!c) return;
+  let pos = E.tr.pos + d;
+  if ($('#tr-pular').checked) while (pos > 0 && pos < E.tr.max && !efeitoNaPos(c, pos)) pos += d;
+  vaiTraducao(pos);
+}
+function alternaPlay(alvo, passo, botao, intervalo) {
+  if (alvo.play) { clearInterval(alvo.play); alvo.play = null; botao.textContent = '⏵ animar'; return; }
+  botao.textContent = '⏸ pausar';
+  alvo.play = setInterval(() => {
+    if (!passo()) { clearInterval(alvo.play); alvo.play = null; botao.textContent = '⏵ animar'; }
+  }, intervalo());
+}
+
+/* =========
+   Tela 3
+   ========= */
+function invalidaExecucao() {
+  if (E.ex.play) { clearInterval(E.ex.play); E.ex.play = null; $('#ex-play').textContent = '⏵ animar'; }
+  E.ex.dados = null; E.ex.cps = null; E.ex.pos = 0;
+  const c = E.comp;
+  EX_FONTE.define(E.fonteComp || '');
+  if (c) EX_FONTE.pinta(c.tokens, decosDoErro(c), marcasDoErro(c).linhas, marcasDoErro(c).m);
+  $('#ex-slider').max = 0; $('#ex-slider').value = 0; $('#ex-contador').textContent = '0 / 0';
+  if (c && !c.ok) {
+    $('#ex-legenda').innerHTML = `<span class="estado-exec erro">✖ O programa não compilou (${esc(c.erro.msg)}). Corrija-o na tela 1 para executar.</span>`;
+  } else {
+    $('#ex-legenda').innerHTML = 'Clique em <b>▶ Executar</b>: o programa é compilado e executado no MEPA 5.0 oficial, uma instrução por vez.';
+  }
+  $('#ex-codigo').innerHTML = ''; $('#ex-pilha').innerHTML = ''; $('#ex-vars').innerHTML = '';
+}
+async function executar() {
+  const c = E.comp;
+  if (!c) return;
+  const fonte = E.fonteComp, entrada = $('#ex-entrada').value;
+  $('#ex-legenda').innerHTML = '… executando';
+  try {
+    const r = await api('/api/executar', { fonte, entrada });
+    if (fonte !== E.fonteComp) return;           // o texto mudou no meio do caminho
+    if (!r.ok) { $('#ex-legenda').innerHTML = `<span class="estado-exec erro">✖ ${esc(r.erro.msg)}</span>`; return; }
+    if (r.codigo_texto !== c.codigo_texto) { compilarAgora(); return; }
+    E.ex.dados = r.execucao; E.ex.fonte = fonte; E.ex.entrada = entrada; E.ex.cps = null;
+    guarda.gravar('uc-entrada', entrada);
+    preparaExecucao();
+    vaiExecucao(0);
+  } catch (e) {
+    $('#ex-legenda').innerHTML = `<span class="estado-exec erro">✖ ${esc(e.message)}</span>`;
+  }
+}
+function preparaExecucao() {
+  const c = E.comp, ex = E.ex.dados;
+  const n = ex.passos.length;
+  $('#ex-slider').max = n;
+  const cod = c.codigo.map(ins => `<tr data-i="${ins.i}" class="clicavel"><td class="num marca-i"></td><td class="num">${ins.i}</td><td class="rotulo">${ins.rotulo ? esc(ins.rotulo) + ':' : ''}</td>` +
+    `<td>${textoInstr(ins, false)}</td><td class="coment">${ins.coment ? esc(ins.coment) : ''}</td><td class="num">${ins.linha || ''}</td></tr>`).join('');
+  $('#ex-codigo').innerHTML = `<table class="t"><thead><tr><th></th><th>#</th><th>rótulo</th><th>instrução</th><th>comentário</th><th>lin</th></tr></thead><tbody>${cod}</tbody></table>`;
+  // pontos de controle a cada 256 passos para recuar/avançar rápido
+  E.ex.cps = [];
+  let st = estadoInicial();
+  for (let p = 0; p <= n; p++) {
+    if (p % 256 === 0) E.ex.cps.push(copiaEstado(st));
+    if (p < n) aplicaPasso(st, ex.passos[p]);
+  }
+}
+function estadoInicial() { return { s: -1, cel: [], aloc: [], saida: [], lidos: 0 }; }
+function copiaEstado(st) { return { s: st.s, cel: st.cel.slice(), aloc: st.aloc.map(a => Object.assign({}, a)), saida: st.saida.slice(), lidos: st.lidos }; }
+function aplicaPasso(st, passo) {
+  const c = E.comp, ins = c.codigo[passo.i];
+  const sAntes = st.s;
+  if (ins) {
+    if (ins.op === 'INPP') st.aloc = [];
+    else if (ins.op === 'AMEM') st.aloc.push({ ini: sAntes + 1, n: +ins.arg, quem: c.alocacoes[String(passo.i)] });
+    else if (ins.op === 'DMEM') {
+      let n = +ins.arg;
+      while (n > 0 && st.aloc.length) {
+        const topo = st.aloc[st.aloc.length - 1];
+        if (topo.n <= n) { n -= topo.n; st.aloc.pop(); }
+        else { st.aloc[st.aloc.length - 1] = Object.assign({}, topo, { n: topo.n - n }); n = 0; }
+      }
+    } else if (ins.op === 'LEIT') st.lidos++;
+  }
+  for (const [a, v, t] of passo.w) st.cel[a] = [v, t];
+  st.s = passo.s;
+  if (passo.o != null) st.saida.push(passo.o);
+}
+function estadoEm(p) {
+  const cp = E.ex.cps[Math.floor(p / 256)];
+  const st = copiaEstado(cp);
+  for (let q = Math.floor(p / 256) * 256; q < p; q++) aplicaPasso(st, E.ex.dados.passos[q]);
+  return st;
+}
+function nomeCelula(c, a, st) {
+  for (const r of st.aloc) {
+    if (a < r.ini || a >= r.ini + r.n) continue;
+    if (r.quem === 'folga') return { txt: 'folga (alinhamento do bloco)', cls: 'folga', usada: false };
+    const s = c.simbolos[r.quem];
+    if (!s) return { txt: 'AMEM', cls: 'folga', usada: false };
+    return nomeDeslocamento(c, s, s.nome, a - r.ini, s.tipo);
+  }
+  return { txt: 'temporário (expressão)', cls: 'temp', usada: true };
+}
+function nomeDeslocamento(c, s, nome, off, tipo) {
+  if (s.dims) {
+    let resto = off, idx = '';
+    for (const [tam, larg] of s.dims) { const k = Math.floor(resto / larg); if (k >= tam) break; idx += `[${k}]`; resto -= k * larg; }
+    if (resto === 0) return { txt: nome + idx, cls: 'var', usada: true };
+    return { txt: `${nome}${idx} (+${resto}, não usada)`, cls: 'folga', usada: false };
+  }
+  if (s.registro != null) {
+    const campos = c.simbolos.filter(x => x.escopo === s.registro);
+    for (const f of campos) if (off >= f.desl && off < f.desl + f.largura) return nomeDeslocamento(c, f, `${nome}.${f.nome}`, off - f.desl, f.tipo);
+    return { txt: `${nome} (+${off})`, cls: 'folga', usada: false };
+  }
+  if (off === 0) return { txt: nome, cls: 'var', usada: true, tipo };
+  return { txt: `${nome} (+${off}, não usada)`, cls: 'folga', usada: false };
+}
+function valorCelula(cel) {
+  if (!cel || cel[0] == null) return '?';
+  return cel[1] === 2 ? `→ ${cel[0]}` : String(cel[0]);
+}
+function vaiExecucao(p, rolar = true) {
+  const c = E.comp, ex = E.ex.dados;
+  if (!c || !ex) return;
+  const n = ex.passos.length;
+  p = Math.max(0, Math.min(n, p));
+  E.ex.pos = p;
+  $('#ex-slider').value = p;
+  $('#ex-contador').textContent = `${p} / ${n}`;
+  const st = estadoEm(p);
+  const prox = p < n ? ex.passos[p] : null;
+  const ultimo = p > 0 ? ex.passos[p - 1] : null;
+  const insProx = prox ? c.codigo[prox.i] : null;
+  // legenda
+  let leg;
+  if (!ex.carregou) leg = `<span class="estado-exec erro">✖ O MEPA recusou o programa ao carregar: ${esc(ex.erro)}</span>`;
+  else if (prox) {
+    leg = `<b>Próxima instrução</b>: <code>${prox.i}: ${textoInstr(insProx, false)}</code>${insProx.linha ? ` (linha ${insProx.linha})` : ''}` +
+      (ultimo ? ` · <b>última executada</b>: <code>${ultimo.i}: ${textoInstr(c.codigo[ultimo.i], false)}</code>` : '');
+  } else if (ex.erro) leg = `<span class="estado-exec erro">✖ Erro de execução (MEPA oficial): ${esc(ex.erro)}</span> · ${ex.executadas} instruções executadas`;
+  else leg = `<span class="estado-exec ok">✔ Fim: PARA executado · ${ex.executadas} instruções executadas</span>`;
+  $('#ex-legenda').innerHTML = leg;
+  // fonte e código
+  EX_FONTE.marcaLinha(insProx ? insProx.linha : (ultimo ? c.codigo[ultimo.i].linha : null), rolar);
+  for (const tr of document.querySelectorAll('#ex-codigo tr[data-i]')) {
+    const i = +tr.dataset.i;
+    const eProx = prox && i === prox.i, eUlt = ultimo && i === ultimo.i;
+    tr.classList.toggle('sel', !!eProx);
+    tr.classList.toggle('rel', !eProx && !!eUlt);
+    tr.querySelector('.marca-i').textContent = eProx ? '▶' : (eUlt ? '✓' : '');
+  }
+  if (rolar) { const s = document.querySelector('#ex-codigo tr.sel') || document.querySelector('#ex-codigo tr.rel'); if (s) s.scrollIntoView({ block: 'nearest' }); }
+  // pilha
+  const escritas = new Set(ultimo ? ultimo.w.map(w => w[0]) : []);
+  const todas = $('#ex-todas').checked;
+  const linhas = [];
+  for (let a = st.s; a >= 0; a--) {
+    const nome = nomeCelula(c, a, st);
+    if (!todas && !nome.usada && !escritas.has(a)) continue;
+    linhas.push(`<tr class="${a === st.s ? 'topo-pilha ' : ''}${escritas.has(a) ? 'escrita ' : ''}${nome.cls}"><td class="end">${a}${a === st.s ? ' ← s' : ''}</td>` +
+      `<td class="nome">${esc(nome.txt)}</td><td class="val">${esc(valorCelula(st.cel[a]))}</td></tr>`);
+  }
+  const altEst = insProx ? insProx.altura : null, altReal = st.s + 1;
+  const verif = insProx && altEst != null
+    ? `<div class="verif ${altEst === altReal ? 'ok' : 'erro'}">${altEst === altReal ? '✔' : '✖'} altura real ${altReal} ${altEst === altReal ? '=' : '≠'} altura prevista pelo verificador estático (${altEst})</div>` : '';
+  $('#ex-pilha').innerHTML = verif + (linhas.length
+    ? `<table class="t pilha"><thead><tr><th>end.</th><th>conteúdo</th><th>valor</th></tr></thead><tbody>${linhas.join('')}</tbody></table>`
+    : '<div class="vazio">Pilha vazia (s = −1).</div>');
+  // variáveis, entrada e saída
+  const vars = [];
+  for (const r of st.aloc) {
+    if (r.quem === 'folga' || r.quem == null) continue;
+    const s = c.simbolos[r.quem];
+    if (!s) continue;
+    vars.push(`<tr><td>${esc(s.nome)}</td><td class="num">${s.desl}</td><td>${esc(s.tipo)}</td><td class="val" style="text-align:left">${esc(valorDe(c, s, st))}</td></tr>`);
+  }
+  const ent = (E.ex.entrada || '').trim().split(/\s+/).filter(Boolean);
+  const entHtml = ent.length ? ent.map((v, i) => `<span class="${i < st.lidos ? 'lido' : ''}">${esc(v)}</span>`).join(' ') : '<span class="coment">(vazia)</span>';
+  $('#ex-vars').innerHTML = `<div class="subtitulo">Variáveis vivas</div>` +
+    (vars.length ? `<table class="t"><thead><tr><th>nome</th><th>end.</th><th>tipo</th><th>valor</th></tr></thead><tbody>${vars.join('')}</tbody></table>` : '<div class="vazio">Nenhuma variável alocada neste ponto.</div>') +
+    `<div class="subtitulo">Entrada (LEIT): ${st.lidos} lido(s)</div><div class="entrada-mostra">${entHtml}</div>` +
+    `<div class="subtitulo">Saída (IMPR)</div><div class="saida">${st.saida.length ? st.saida.map((v, i) => `<span class="${ultimo && ultimo.o != null && i === st.saida.length - 1 ? 'ultima' : ''}">${esc(v)}</span>`).join('') : '<span class="coment" style="border:0;background:none">(nada impresso ainda)</span>'}</div>`;
+  $('#ex-info-fonte').textContent = insProx && insProx.linha ? `linha ${insProx.linha}` : '';
+}
+function valorDe(c, s, st) {
+  const cel = a => valorCelula(st.cel[a]);
+  if (s.dims) {
+    const [tam, larg] = s.dims[0];
+    if (s.dims.length === 1 && s.registro == null) return '[' + intervalo(0, tam).map(k => cel(s.desl + k * larg)).join(', ') + ']';
+    return `${tam} elementos (veja a pilha)`;
+  }
+  if (s.registro != null) {
+    const campos = c.simbolos.filter(x => x.escopo === s.registro);
+    return '{ ' + campos.map(f => `${f.nome}: ${f.dims || f.registro != null ? '…' : cel(s.desl + f.desl)}`).join(', ') + ' }';
+  }
+  return cel(s.desl);
+}
+function passoExecucao(d) {
+  const ex = E.ex.dados;
+  if (!ex) return false;
+  const p = E.ex.pos + d;
+  if (p < 0 || p > ex.passos.length) return false;
+  vaiExecucao(p);
+  return p < ex.passos.length;
+}
+function proximaLinha() {
+  const c = E.comp, ex = E.ex.dados;
+  if (!ex) return;
+  const linhaDe = p => (p < ex.passos.length ? c.codigo[ex.passos[p].i].linha : null);
+  const atual = linhaDe(E.ex.pos);
+  let p = E.ex.pos + 1;
+  while (p < ex.passos.length && (linhaDe(p) === atual || linhaDe(p) == null)) p++;
+  vaiExecucao(p);
+}
+
+/* =========================
+   Abas, exemplos, eventos
+   ========================= */
+function mostraTela(nome) {
+  E.tela = nome;
+  for (const t of ['compilacao', 'traducao', 'execucao']) {
+    $('#tela-' + t).hidden = t !== nome;
+    $('#aba-' + t).setAttribute('aria-selected', String(t === nome));
+  }
+  if (nome === 'traducao' && E.comp) vaiTraducao(E.tr.pos, true);
+  if (nome === 'execucao' && E.comp && E.comp.ok && (!E.ex.dados || E.ex.fonte !== E.fonteComp)) executar();
+}
+function carregaExemplo(ex) {
+  EDITOR.define(ex.fonte);
+  $('#ex-entrada').value = ex.entrada || '';
+  guarda.gravar('uc-fonte', ex.fonte);
+  guarda.gravar('uc-entrada', ex.entrada || '');
+  E.tr.pos = 0;
+  compilarAgora();
+}
+async function inicia() {
+  EDITOR = new VisaoFonte($('#editor'), true);
+  TR_FONTE = new VisaoFonte($('#tr-fonte'), false);
+  EX_FONTE = new VisaoFonte($('#ex-fonte'), false);
+  EDITOR.ta.addEventListener('input', aoDigitar);
+  EDITOR.ta.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); compilarAgora(); } });
+  EDITOR.ta.addEventListener('click', () => {
+    const c = E.comp;
+    if (!c || EDITOR.valor() !== E.fonteComp) return;
+    const pos = EDITOR.ta.selectionStart;
+    const t = c.tokens.find(x => x.ini <= pos && pos <= x.fim);
+    if (t && EDITOR.ta.selectionStart === EDITOR.ta.selectionEnd) seleciona({ tipo: 'tok', id: t.i }, 'fonte');
+  });
+  $('#bt-compilar').onclick = compilarAgora;
+  $('#tokens').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-t]'); if (tr) seleciona({ tipo: 'tok', id: +tr.dataset.t }, 'tokens'); });
+  $('#arvore').addEventListener('click', ev => {
+    const tg = ev.target.closest('[data-toggle]');
+    if (tg) { const id = +tg.dataset.toggle; if (E.arv.fechados.has(id)) E.arv.fechados.delete(id); else E.arv.fechados.add(id); renderArvore(); aplicaRealces('arvore'); return; }
+    const d = ev.target.closest('.nl');
+    if (d) seleciona({ tipo: 'no', id: +d.dataset.n }, 'arvore');
+  });
+  $('#codigo').addEventListener('click', ev => {
+    const s = ev.target.closest('.salto');
+    if (s && s.dataset.alvo !== 'null') { seleciona({ tipo: 'instr', id: +s.dataset.alvo }); return; }
+    const tr = ev.target.closest('tr[data-i]');
+    if (tr) seleciona({ tipo: 'instr', id: +tr.dataset.i }, 'codigo');
+  });
+  $('#simbolos').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-s]'); if (tr) seleciona({ tipo: 'sym', id: +tr.dataset.s }, 'simbolos'); });
+  $('#tipos').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-p]'); if (tr) seleciona({ tipo: 'tipo', id: +tr.dataset.p }, 'tipos'); });
+  $('#compactar').onchange = ev => { E.arv.compactar = ev.target.checked; E.arv.modelo = null; E.arv.fechados.clear(); if (E.comp) { renderArvore(); aplicaRealces(); } };
+  $('#achatar').onchange = ev => { E.arv.achatar = ev.target.checked; E.arv.modelo = null; E.arv.fechados.clear(); if (E.comp) { renderArvore(); aplicaRealces(); } };
+  for (const t of ['compilacao', 'traducao', 'execucao']) $('#aba-' + t).onclick = () => mostraTela(t);
+  // tela 2
+  $('#tr-inicio').onclick = () => vaiTraducao(0);
+  $('#tr-fim').onclick = () => vaiTraducao(E.tr.max);
+  $('#tr-ant').onclick = () => passoTraducao(-1);
+  $('#tr-prox').onclick = () => passoTraducao(1);
+  $('#tr-slider').oninput = ev => vaiTraducao(+ev.target.value);
+  $('#tr-reducoes').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-k]'); if (tr) vaiTraducao(+tr.dataset.k + 1); });
+  $('#tr-play').onclick = () => alternaPlay(E.tr, () => { const antes = E.tr.pos; passoTraducao(1); return E.tr.pos !== antes && E.tr.pos < E.tr.max; }, $('#tr-play'), () => 700);
+  // tela 3
+  $('#ex-executar').onclick = executar;
+  $('#ex-entrada').addEventListener('keydown', ev => { if (ev.key === 'Enter') executar(); });
+  $('#ex-inicio').onclick = () => vaiExecucao(0);
+  $('#ex-fim').onclick = () => E.ex.dados && vaiExecucao(E.ex.dados.passos.length);
+  $('#ex-ant').onclick = () => passoExecucao(-1);
+  $('#ex-prox').onclick = () => passoExecucao(1);
+  $('#ex-linha').onclick = proximaLinha;
+  $('#ex-slider').oninput = ev => vaiExecucao(+ev.target.value);
+  $('#ex-todas').onchange = () => vaiExecucao(E.ex.pos, false);
+  $('#ex-play').onclick = () => alternaPlay(E.ex, () => passoExecucao(1), $('#ex-play'), () => +$('#ex-veloc').value);
+  $('#ex-codigo').addEventListener('click', ev => {
+    const tr = ev.target.closest('tr[data-i]');
+    if (!tr || !E.ex.dados) return;
+    const i = +tr.dataset.i, ps = E.ex.dados.passos;
+    for (let p = E.ex.pos + 1; p < ps.length; p++) if (ps[p].i === i) { vaiExecucao(p); return; }
+    for (let p = 0; p <= E.ex.pos; p++) if (ps[p] && ps[p].i === i) { vaiExecucao(p); return; }
+  });
+  // teclado global
+  document.addEventListener('keydown', ev => {
+    if (ev.altKey && ['1', '2', '3'].includes(ev.key)) { ev.preventDefault(); mostraTela(['compilacao', 'traducao', 'execucao'][+ev.key - 1]); return; }
+    if (ev.key === 'F1') { ev.preventDefault(); $('#ajuda').showModal(); return; }
+    const alvo = ev.target;
+    if (alvo.tagName === 'TEXTAREA' || (alvo.tagName === 'INPUT' && alvo.type === 'text') || alvo.tagName === 'SELECT') return;
+    if (E.tela === 'traducao') {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); passoTraducao(1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); passoTraducao(-1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); vaiTraducao(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); vaiTraducao(E.tr.max); }
+      else if (ev.key === ' ') { ev.preventDefault(); $('#tr-play').click(); }
+    } else if (E.tela === 'execucao') {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); passoExecucao(1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); passoExecucao(-1); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); proximaLinha(); }
+      else if (ev.key === 'Home') { ev.preventDefault(); vaiExecucao(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); if (E.ex.dados) vaiExecucao(E.ex.dados.passos.length); }
+      else if (ev.key === ' ') { ev.preventDefault(); $('#ex-play').click(); }
+    }
+  });
+  $('#bt-ajuda').onclick = () => $('#ajuda').showModal();
+  $('#bt-tema').onclick = () => {
+    const atual = document.documentElement.dataset.tema
+      || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+    const novo = atual === 'escuro' ? 'claro' : 'escuro';
+    document.documentElement.dataset.tema = novo;
+    guarda.gravar('uc-tema', novo);
+  };
+  const tema = guarda.ler('uc-tema');
+  if (tema) document.documentElement.dataset.tema = tema;
+
+  // servidor: saúde e exemplos
+  try {
+    const [saude, exs] = await Promise.all([api('/api/saude'), api('/api/exemplos')]);
+    E.info = saude; E.exemplos = exs.exemplos;
+    const cm = $('#commit');
+    if (saude.commit) {
+      cm.textContent = `commit ${saude.commit}${saude.alteracoes_locais ? ' + alterações locais' : ''}`;
+      cm.title = `${saude.commit} ${saude.assunto}\nPython ${saude.python} · PLY ${saude.ply}${saude.ply_embutido ? ' (embutido)' : ''} · ${saude.sistema}`;
+      if (saude.alteracoes_locais) cm.className = 'pilula aviso commit';
+    } else cm.textContent = 'sem git';
+    const sel = $('#exemplos');
+    const grupos = new Map();
+    for (const [i, ex] of E.exemplos.entries()) { if (!grupos.has(ex.grupo)) grupos.set(ex.grupo, []); grupos.get(ex.grupo).push([i, ex]); }
+    sel.innerHTML = '<option value="">— escolha um programa —</option>' + Array.from(grupos.entries()).map(([g, l]) =>
+      `<optgroup label="${esc(g)}">${l.map(([i, ex]) => `<option value="${i}">${esc(ex.nome)}</option>`).join('')}</optgroup>`).join('');
+    sel.onchange = () => { if (sel.value !== '') carregaExemplo(E.exemplos[+sel.value]); };
+  } catch (e) {
+    const st = $('#status');
+    st.className = 'pilula erro'; st.textContent = '✖ ' + e.message;
+  }
+  const salvo = guarda.ler('uc-fonte');
+  if (salvo != null && salvo.trim()) {
+    EDITOR.define(salvo);
+    $('#ex-entrada').value = guarda.ler('uc-entrada') || '';
+    compilarAgora();
+  } else {
+    const padrao = E.exemplos.findIndex(x => x.nome === 'demo_ordena.uc');
+    if (padrao >= 0) { $('#exemplos').value = String(padrao); carregaExemplo(E.exemplos[padrao]); }
+    else compilarAgora();
+  }
+}
+inicia();
+</script>
+</body>
+</html>
