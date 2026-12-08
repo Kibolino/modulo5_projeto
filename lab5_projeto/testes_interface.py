@@ -35,9 +35,9 @@ Parte 7  Repetibilidade e concorrência: o mesmo programa dá o mesmo
          resultado sempre, inclusive com requisições simultâneas.
 
 Uso:
-    python3 testes_interface.py                  # 150 programas aleatórios
-    python3 testes_interface.py --rapido         # 30 programas aleatórios
-    python3 testes_interface.py --aleatorios 500 --semente 2026
+    python3 lab5_projeto/testes_interface.py                  # 150 programas aleatórios
+    python3 lab5_projeto/testes_interface.py --rapido         # 30 programas aleatórios
+    python3 lab5_projeto/testes_interface.py --aleatorios 500 --semente 2026
 Código de saída: 0 se tudo passou.
 """
 
@@ -403,15 +403,18 @@ def parte5(rel, cliente, progs):
     rel.parte("PARTE 5 - programas aleatórios: saída no MEPA = oráculo independente em Python")
     alvos = [p for p in progs if 'esperado' in p]
     resultados = em_paralelo(lambda p: cliente.executar(p['fonte'], p['entrada']), alvos)
-    ok, falhas, impressos = 0, [], 0
+    ok, falhas, impressos, grandes = 0, [], 0, 0
     for p, r in zip(alvos, resultados):
         e = r['execucao'] if r['ok'] else None
+        if e is not None and not e['carregou'] and 'muito grande' in e['erro']:
+            grandes += 1
+            continue
         bom = e is not None and not e['erro'] and e['saida'] == p['esperado']
         ok += bom
         impressos += len(p['esperado'])
         if not bom:
             falhas.append(f"{p['nome']}: MEPA {e and e['saida'][:8]} '{e and e['erro']}' x oráculo {p['esperado'][:8]}")
-    rel.conta(ok, len(alvos), f"saídas iguais às do oráculo ({impressos} valores impressos no total)", falhas)
+    rel.conta(ok, len(alvos) - grandes, f"saídas iguais às do oráculo ({impressos} valores impressos no total; "f"{grandes} programa(s) acima do limite de 500 instruções do MEPA ficaram de fora)", falhas)
     rel.fecha("oráculo")
 
 
@@ -501,7 +504,7 @@ def parte6(rel, cliente, porta):
 
 def parte7(rel, cliente, progs):
     rel.parte("PARTE 7 - repetibilidade e concorrência")
-    amostra = [p for p in progs if p['nome'].startswith(('modulo5_projeto/exemplos', 'uc-full'))][:12]
+    amostra = [p for p in progs if p['nome'].startswith(('lab5_projeto/exemplos', 'uc-full'))][:12]
     ref = {p['nome']: sem_tempo(cliente.compilar(p['fonte'])) for p in amostra}
     de_novo = {p['nome']: sem_tempo(cliente.compilar(p['fonte'])) for p in reversed(amostra)}
     rel.item(ref == de_novo, f"{len(amostra)} programas compilados de novo, em outra ordem: resultados idênticos")

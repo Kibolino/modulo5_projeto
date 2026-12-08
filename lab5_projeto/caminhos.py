@@ -35,6 +35,7 @@ def configurar():
     """Ajusta o sys.path: vendor primeiro, depois os labs."""
     sys.dont_write_bytecode = True
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'       # vale para os subprocessos
+    os.environ['PYTHONIOENCODING'] = 'utf-8'           # subprocessos escrevem em UTF-8
     for pasta in (MEPA_DIR, LAB1, LAB3, VENDOR):       # o último fica na frente
         while pasta in sys.path:
             sys.path.remove(pasta)

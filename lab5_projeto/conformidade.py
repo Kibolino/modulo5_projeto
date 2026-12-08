@@ -22,9 +22,9 @@ Gera:
   saidas/testes_lab3.txt      a saída do banco de testes do Lab 3
 
 Uso:
-  python3 conformidade.py                   # com a referência (requer JDK 8+)
-  python3 conformidade.py --sem-referencia  # sem Java: só o nosso lado
-  python3 conformidade.py --sem-bancos      # não roda os bancos dos Labs 2 e 3
+  python3 lab5_projeto/conformidade.py                   # com a referência (requer JDK 8+)
+  python3 lab5_projeto/conformidade.py --sem-referencia  # sem Java: só o nosso lado
+  python3 lab5_projeto/conformidade.py --sem-bancos      # não roda os bancos dos Labs 2 e 3
 Código de saída: 0 se tudo passou.
 """
 
@@ -261,7 +261,7 @@ def relatorio(info, val, err, bnc, ref, obs):
     L = []
     w = L.append
     w("# Prova de conformidade do compilador-base (Sprint 1)\n")
-    w("> Arquivo gerado por `python3 modulo5_projeto/conformidade.py`. Não edite à mão: rode o "
+    w("> Arquivo gerado por `python3 lab5_projeto/conformidade.py`. Não edite à mão: rode o "
       "script de novo para conferir.\n")
     w(f"- **Gerado em:** {info['data']}")
     w(f"- **Compilador:** `lab3_gerador/lab3_gerador.py`, chamado pela linha de comando")
@@ -338,7 +338,7 @@ def relatorio(info, val, err, bnc, ref, obs):
             w('')
     w("## Como a conformidade é verificada\n")
     w("- **Nosso compilador** roda como processo separado (`python3 lab3_gerador.py programa.uc`), "
-      "com o PLY embutido em `modulo5_projeto/vendor/`. A saída é o código que o MEPA executa.")
+      "com o PLY embutido em `lab5_projeto/vendor/`. A saída é o código que o MEPA executa.")
     w("- **Referência:** `lab1_tds/ref_uc.py` compila o uc-full e roda o `Parser` dele; o código é "
       "convertido para o formato do MEPA 5.0 (rótulo na mesma linha da instrução).")
     w("- **Execução:** os dois códigos rodam no `mepa_pt.py` oficial. \"Mesmo comportamento\" é a "

@@ -424,7 +424,7 @@ async function api(caminho, dados) {
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) };
   let r;
   try { r = await fetch(caminho, op); }
-  catch (e) { throw new Error('o servidor não responde: rode "python3 modulo5_projeto/interface.py"'); }
+  catch (e) { throw new Error('o servidor não responde: rode "python3 lab5_projeto/interface.py"'); }
   let j;
   try { j = await r.json(); } catch (e) { throw new Error(`resposta inválida do servidor (HTTP ${r.status})`); }
   if (!r.ok) throw new Error(j.erro || `HTTP ${r.status}`);

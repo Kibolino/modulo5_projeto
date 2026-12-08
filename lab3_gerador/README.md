@@ -24,18 +24,18 @@ O código sai no formato do MEPA 5.0: rótulo e instrução na mesma linha (`L1:
 
 ## O que foi implementado (mapa para o roteiro)
 
-| Roteiro | Onde está em `lab3_gerador.py` |
-|---|---|
-| **1.3 Forma do programa** | `INPP`, um `AMEM` por variável, comandos, `DMEM` do bloco, `PARA`, `FIM`. O rótulo é adiado e prefixado à próxima instrução (`emit_here`) |
-| **2.1 Regra de ouro** | Cada expressão deixa um valor na pilha (regras do Lab 2). Além disso, **o verificador estático da seção 7 confere o balanceamento em todo programa gerado** |
-| **2.3 Blocos e deslocamentos** | `block_open` / `block_close`: `AMEM` na declaração, `DMEM` ao fechar o bloco; `OFFSET` global (só recomeça dentro de `record`) |
-| **3.2 O motor de backpatch** | `CODE` com instruções estruturadas `{'label','op','arg','comment'}`; `emit_marked` (devolve `len(CODE) - 1`), `make_list`, `merge`, `patch` (protegido), `backpatch`; `render` estrito |
-| **3.3 while** | `while_start` posiciona o início (`begin`); `while_head` emite o `DSVF` pendente em `exits`; o fim emite `DSVS begin` e faz `backpatch(exits, L2)` |
-| **4.1 / 4.2 if, if-else** | `IFS` com `falses` (os `DSVF`) e `exits` (o `DSVS` do fim do then) |
-| **4.3 do-while** | Corpo primeiro; `DSVF L2` e `DSVS begin` com destinos já conhecidos; backpatch só dos `break` |
-| **4.4 break** | Valida o contexto por `WHILES`; emite um `DSVS` pendente e o acrescenta a `WHILES[-1]['exits']`, então vários `break` vão todos para a saída |
-| **6. Fibonacci** | `fib.uc` (o do roteiro): `1 1`, `10 55` e `20 6765` no MEPA |
-| **Desafios 5.1, 5.2, 5.3** | `desafios/` (abaixo) |
+| Roteiro                        | Onde está em `lab3_gerador.py`                                                                                                                                                         |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1.3 Forma do programa**      | `INPP`, um `AMEM` por variável, comandos, `DMEM` do bloco, `PARA`, `FIM`. O rótulo é adiado e prefixado à próxima instrução (`emit_here`)                                              |
+| **2.1 Regra de ouro**          | Cada expressão deixa um valor na pilha (regras do Lab 2). Além disso, **o verificador estático da seção 7 confere o balanceamento em todo programa gerado**                            |
+| **2.3 Blocos e deslocamentos** | `block_open` / `block_close`: `AMEM` na declaração, `DMEM` ao fechar o bloco; `OFFSET` global (só recomeça dentro de `record`)                                                         |
+| **3.2 O motor de backpatch**   | `CODE` com instruções estruturadas `{'label','op','arg','comment'}`; `emit_marked` (devolve `len(CODE) - 1`), `make_list`, `merge`, `patch` (protegido), `backpatch`; `render` estrito |
+| **3.3 while**                  | `while_start` posiciona o início (`begin`); `while_head` emite o `DSVF` pendente em `exits`; o fim emite `DSVS begin` e faz `backpatch(exits, L2)`                                     |
+| **4.1 / 4.2 if, if-else**      | `IFS` com `falses` (os `DSVF`) e `exits` (o `DSVS` do fim do then)                                                                                                                     |
+| **4.3 do-while**               | Corpo primeiro; `DSVF L2` e `DSVS begin` com destinos já conhecidos; backpatch só dos `break`                                                                                          |
+| **4.4 break**                  | Valida o contexto por `WHILES`; emite um `DSVS` pendente e o acrescenta a `WHILES[-1]['exits']`, então vários `break` vão todos para a saída                                           |
+| **6. Fibonacci**               | `fib.uc` (o do roteiro): `1 1`, `10 55` e `20 6765` no MEPA                                                                                                                            |
+| **Desafios 5.1, 5.2, 5.3**     | `desafios/` (abaixo)                                                                                                                                                                   |
 
 A gramática tem **0 conflitos LALR**. O `else` pendente é resolvido por `matched_stmt`/`open_stmt`, como nos labs anteriores.
 
@@ -84,13 +84,13 @@ A tabela de depuração do MEPA (`--debug`) para essas execuções está em `sai
 
 `testes_integracao.py` executa tudo no MEPA oficial, duas vezes, para conferir a repetibilidade. A saída completa está em `saidas/testes.txt`.
 
-| Parte | O que verifica | Resultado |
-|---|---|---|
-| 1 | **Fibonacci** (Seção 6): `fib.uc` com as entradas 1, 10 e 20, mais a referência e o código comparado | **3/3**: `1 1`, `10 55`, `20 6765`; código idêntico ao da referência a menos dos `DMEM` |
-| 2 | **Controle de fluxo** (`exemplos/`): `if`, `if-else`, `else if`, `while`, `do-while`, dois `break`, `break` aninhado, blocos e memória, Desafio 5.2. Cada arquivo declara as execuções (`// execucao: entrada -> saída`) | **18/18** (24 execuções) |
-| 3 | **Regressão:** os 51 casos do Lab 2 (as mesmas diretivas) e os 30 do Lab 1 (a mesma execução do `lab1_tds.py`, salvo uma correção esperada) | **81/81** |
-| 4 | **uc-full:** os 7 erros com a mensagem esperada; os 13 válidos executam igual à referência | **20/20** |
-| 5 | **Desafios:** 5.1 (as duas técnicas geram as mesmas instruções em todos os programas aceitos) e 5.3 (o `emit_marked` com `len(CODE)` é recusado; os dois `break` vão para a saída) | **3/3** |
+| Parte | O que verifica                                                                                                                                                                                                           | Resultado                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| 1     | **Fibonacci** (Seção 6): `fib.uc` com as entradas 1, 10 e 20, mais a referência e o código comparado                                                                                                                     | **3/3**: `1 1`, `10 55`, `20 6765`; código idêntico ao da referência a menos dos `DMEM` |
+| 2     | **Controle de fluxo** (`exemplos/`): `if`, `if-else`, `else if`, `while`, `do-while`, dois `break`, `break` aninhado, blocos e memória, Desafio 5.2. Cada arquivo declara as execuções (`// execucao: entrada -> saída`) | **18/18** (24 execuções)                                                                |
+| 3     | **Regressão:** os 51 casos do Lab 2 (as mesmas diretivas) e os 30 do Lab 1 (a mesma execução do `lab1_tds.py`, salvo uma correção esperada)                                                                              | **81/81**                                                                               |
+| 4     | **uc-full:** os 7 erros com a mensagem esperada; os 13 válidos executam igual à referência                                                                                                                               | **20/20**                                                                               |
+| 5     | **Desafios:** 5.1 (as duas técnicas geram as mesmas instruções em todos os programas aceitos) e 5.3 (o `emit_marked` com `len(CODE)` é recusado; os dois `break` vão para a saída)                                       | **3/3**                                                                                 |
 
 Todo programa aceito passa pelo verificador de pilha. Um programa desbalanceado não compila.
 
@@ -109,6 +109,7 @@ Todo programa aceito passa pelo verificador de pilha. Um programa desbalanceado 
    - `PARA` com a pilha vazia.
 
    Ele pegou três dos quatro bugs de `desafios/armadilhas.py` na compilação. O quarto, a ordem do roteiro no `if-else`, é um erro de semântica: a pilha fica balanceada, mas o desvio vai para o lugar errado.
+
 6. **`DMEM` com `OFFSET` global: o `AMEM` de folga.** Com `AMEM`/`DMEM` sempre em pares, a altura da pilha é conhecida durante a compilação (`HEIGHT`). Mas o `OFFSET` global não volta atrás quando um bloco fecha. Depois de `{ int b; }`, a próxima variável receberia um endereço **acima** do topo da pilha, onde a avaliação de expressões a sobrescreveria; é o que acontece na referência com blocos irmãos. Ao abrir um bloco com `OFFSET > HEIGHT`, um `AMEM` de folga alinha a pilha, e cada variável fica exatamente em `[HEIGHT, HEIGHT + largura)` (`p_decl` confere isso).
 7. **`break` devolve a memória dos blocos que abandona.** O `DSVS` do `break` pula os `DMEM` dos blocos abertos dentro do laço. Antes dele, `DMEM (HEIGHT − altura na entrada do laço)` devolve essa memória. Sem isso, `exemplos/break_em_bloco.uc` (300 voltas) estoura a pilha do MEPA.
 8. **Sem slot `temp (ponteiro)`** (decisão do Lab 2). A escrita indireta usa `ARVM`, que grava no endereço já empilhado. Por isso nenhum bloco emite `AMEM 4 ; temp` (Desafio 5.2).
@@ -119,14 +120,14 @@ Todo programa aceito passa pelo verificador de pilha. Um programa desbalanceado 
 
 A comparação está em `saidas/comparacao.txt`.
 
-| Situação | Nosso | Referência |
-|---|---|---|
-| maioria dos programas (`fib.uc` incluído) | — | código idêntico a menos do valor dos `DMEM`: os da referência incluem os 4 do `temp` de cada bloco |
-| `temp (ponteiro)` | nunca | `AMEM 4` + `DMEM 4` em cada bloco, até dentro de laços (Desafio 5.2: 68 × 59 instruções executadas) |
-| `break` | `DSVS` remendado para a saída (e `DMEM` se sair de blocos) | não gera desvio; `dois_breaks.uc` roda até o limite de 10000 instruções |
-| blocos irmãos (`blocos_irmaos.uc`) | `AMEM` de folga → imprime `6` | a variável fica acima do topo → imprime `2` |
-| `a[i] = e`, `r.c = e`, `#p = e` | `ARVM 1` | `ARMZ temp` + `ARMI temp` |
-| rótulos | na mesma linha da instrução | em linha própria (precisa da conversão da Seção 5.1) |
+| Situação                                  | Nosso                                                      | Referência                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| maioria dos programas (`fib.uc` incluído) | —                                                          | código idêntico a menos do valor dos `DMEM`: os da referência incluem os 4 do `temp` de cada bloco  |
+| `temp (ponteiro)`                         | nunca                                                      | `AMEM 4` + `DMEM 4` em cada bloco, até dentro de laços (Desafio 5.2: 68 × 59 instruções executadas) |
+| `break`                                   | `DSVS` remendado para a saída (e `DMEM` se sair de blocos) | não gera desvio; `dois_breaks.uc` roda até o limite de 10000 instruções                             |
+| blocos irmãos (`blocos_irmaos.uc`)        | `AMEM` de folga → imprime `6`                              | a variável fica acima do topo → imprime `2`                                                         |
+| `a[i] = e`, `r.c = e`, `#p = e`           | `ARVM 1`                                                   | `ARMZ temp` + `ARMI temp`                                                                           |
+| rótulos                                   | na mesma linha da instrução                                | em linha própria (precisa da conversão da Seção 5.1)                                                |
 
 ### Em relação ao roteiro
 
@@ -138,13 +139,13 @@ A comparação está em `saidas/comparacao.txt`.
 
 Todos têm demonstração executável em `desafios/armadilhas.py` (saída em `saidas/armadilhas.txt`):
 
-| Bug | Efeito no MEPA | Como foi localizado |
-|---|---|---|
-| `OFFSET = 0` no `block_open` (Sua vez, Seção 2.3) | imprime **`2 2`** em vez de `2 1` | a conferência `OFFSET == HEIGHT` em `p_decl` o recusa na compilação |
-| `DSVS` no lugar do `DSVF` (Armadilha, Seção 5.3) | `if (x == 0) x = 1;` imprime **`0`** | o verificador de pilha: o `DSVS` não desempilha a condição |
-| ordem do `if_else_head` do roteiro | o `else` nunca executa | teste do `if-else` com as duas entradas (`exemplos/if_else.uc`) |
-| `break` sem `DMEM` | 300 voltas estouram a pilha: "Tipo de argumento inválido ou algum limite excedido" | o verificador de pilha: `L1` alcançado com alturas 8 e 12 |
-| `emit_marked` com `len(CODE)` (Desafio 5.3) | três desvios sem destino, três instruções corrompidas, dois `break` redirecionados | o `patch` protegido: "não é desvio" |
+| Bug                                               | Efeito no MEPA                                                                     | Como foi localizado                                                 |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `OFFSET = 0` no `block_open` (Sua vez, Seção 2.3) | imprime **`2 2`** em vez de `2 1`                                                  | a conferência `OFFSET == HEIGHT` em `p_decl` o recusa na compilação |
+| `DSVS` no lugar do `DSVF` (Armadilha, Seção 5.3)  | `if (x == 0) x = 1;` imprime **`0`**                                               | o verificador de pilha: o `DSVS` não desempilha a condição          |
+| ordem do `if_else_head` do roteiro                | o `else` nunca executa                                                             | teste do `if-else` com as duas entradas (`exemplos/if_else.uc`)     |
+| `break` sem `DMEM`                                | 300 voltas estouram a pilha: "Tipo de argumento inválido ou algum limite excedido" | o verificador de pilha: `L1` alcançado com alturas 8 e 12           |
+| `emit_marked` com `len(CODE)` (Desafio 5.3)       | três desvios sem destino, três instruções corrompidas, dois `break` redirecionados | o `patch` protegido: "não é desvio"                                 |
 
 ## Limitações
 
@@ -153,10 +154,17 @@ Todos têm demonstração executável em `desafios/armadilhas.py` (saída em `sa
 
 ## Desafios
 
-| Desafio | Arquivos |
-|---|---|
-| **5.1** Backpatch × pilha de rótulos | `--rotulos` em `lab3_gerador.py`; `desafios/desafio_5_1.py` (código lado a lado) e `desafio_5_1.md` (tabela e conclusão) |
-| **5.2** `while` com e sem chaves | `exemplos/desafio_5_2*.uc`; `desafios/desafio_5_2.md` (previsão `256`, explicação do `temp` da referência) |
-| **5.3** Auditoria do gerador de IA | `desafios/auditoria_backpatch.py` e `desafio_5_3_auditoria.md`: o índice errado, o remendo sobrescrito, a correção provada com dois `break`, e por que o bug é silencioso |
+| Desafio                              | Arquivos                                                                                                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **5.1** Backpatch × pilha de rótulos | `--rotulos` em `lab3_gerador.py`; `desafios/desafio_5_1.py` (código lado a lado) e `desafio_5_1.md` (tabela e conclusão)                                                  |
+| **5.2** `while` com e sem chaves     | `exemplos/desafio_5_2*.uc`; `desafios/desafio_5_2.md` (previsão `256`, explicação do `temp` da referência)                                                                |
+| **5.3** Auditoria do gerador de IA   | `desafios/auditoria_backpatch.py` e `desafio_5_3_auditoria.md`: o índice errado, o remendo sobrescrito, a correção provada com dois `break`, e por que o bug é silencioso |
 
+## Declaração de Uso de IA (Política AIAS)
 
+A inteligência artificial foi utilizada apenas nos níveis permitidos pela Seção 9 do roteiro:
+
+- **Infraestrutura e expressões (Nível 2 — Auxiliar):** consulta sobre formato das instruções e mensagens do MEPA.
+- **Backpatch e controle (Nível 1 — Sem IA):** núcleo conceitual implementado integralmente pela equipe, sem consulta a IA.
+- **Fibonacci e depuração (Nível 1 — Sem IA):** teste integrador resolvido e validado pela equipe, sem uso de IA.
+- **Desafio 5.3 (Nível 4 — Auditor):** auditoria realizada pela equipe sobre o trecho de código gerado por IA (`desafios/auditoria_backpatch.py` e `desafios/desafio_5_3_auditoria.md`).

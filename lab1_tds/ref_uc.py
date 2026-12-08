@@ -55,12 +55,17 @@ def compile_ref(path):
     tmp = os.path.join(BUILD, 'run')   # o Parser grava mvpOutput.txt no cwd
     os.makedirs(tmp, exist_ok=True)
     env = dict(os.environ)
-    env.pop('JAVA_TOOL_OPTIONS', None)  # evita o aviso "Picked up ..."
+    # Variáveis que fazem a JVM imprimir "Picked up ..." no stderr e
+    # misturar esse aviso com a mensagem de erro do compilador.
+    for var in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS'):
+        env.pop(var, None)
     proc = subprocess.run(
         ['java', '-Djava.awt.headless=true', '-cp',
          os.pathsep.join([UC_BIN, BUILD]), 'RefCompile', os.path.abspath(path)],
         cwd=tmp, capture_output=True, text=True, encoding='utf-8', env=env)
-    return proc.returncode, proc.stdout, proc.stderr.strip()
+    err = "\n".join(line for line in proc.stderr.splitlines()
+                    if not line.startswith('Picked up '))
+    return proc.returncode, proc.stdout, err.strip()
 
 
 def to_mepa(code):

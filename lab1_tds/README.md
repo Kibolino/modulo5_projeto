@@ -133,4 +133,12 @@ O que ela mostrou:
 | `fib` (entrada `10`)                                           | `10 55`                           | critério do Desafio 4.2: `read` e blocos aninhados                         |
 | erros (`passo*_erro_*`, `passo5_break_fora`, `erro_sintatico`) | `linha N: ...`, código de saída 1 | as mesmas mensagens da referência                                          |
 
+## Uso de IA (para as declarações AIAS individuais)
+
+A inteligência artificial foi utilizada apenas nos níveis permitidos pela Seção 14 do roteiro:
+
+- **Passos 1 a 3 (Nível 2 — Auxiliar):** consulta livre para mensagens de erro e recursos do PLY.
+- **Passos 4 e 5 (Nível 1 — Sem IA):** núcleo conceitual resolvido integralmente pela equipe, sem uso de IA.
+- **Desafio 4.4 (Nível 4 — Auditor):** auditoria realizada pela equipe sobre o trecho de código gerado por IA (`desafios/desafio_4_4_auditoria.md` e `desafios/auditoria_ia.py`).
+
 As pastas `mepa/` e `../uc-full/` são material da disciplina e não foram alteradas. Do uc-full ficaram de fora só arquivos gerados: javadoc, `bin/` e caches.
