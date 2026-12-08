@@ -193,7 +193,36 @@ class _Coleta:
             p1, l1 = b, lb
         return l0, l1, p0, p1
 
-    
+    # --- a redução ---------------------------------------------------------------
+
+    def reduz(self, nome, acao_original, p):
+        sl = p.slice
+        filhos = [self._filho(s) for s in sl[1:]]
+        cp = len(L.CODE)
+        c0 = next((self.nos[f]['c0'] for f in filhos if 'c0' in self.nos[f]), cp)
+        l0, l1, p0, p1 = self._span(filhos)
+        no = {'id': len(self.nos), 'nt': sl[0].type, 'f': filhos, 'k': self.k,
+              'l0': l0, 'l1': l1, 'p0': p0, 'p1': p1, 'c0': c0, 'cp': cp, 'c1': cp}
+        self.nos.append(no)
+        self.atual, self.k_atual = no, self.k
+        self.k += 1
+        antes = self._antes(nome, sl)
+        try:
+            acao_original(p)
+        except BaseException:
+            no['e'] = True
+            no['c1'] = len(L.CODE)
+            self.no_erro = no['id']
+            raise
+        finally:
+            self.atual, self.k_atual = None, None
+        no['c1'] = len(L.CODE)
+        t = _tipo_de(sl[0].value)
+        if t is not None:
+            no['t'] = t
+        self._depois(nome, sl, no, antes)
+        sl[0].no_obs = no['id']                   # o pai encontra este nó em p.slice
+
     # --- escopos e símbolos (antes/depois da ação original) -----------------------
 
     def _antes(self, nome, sl):
@@ -202,21 +231,123 @@ class _Coleta:
             return {'folga': ctx['pad'], 'uso': ctx['env'].usage}
         return None
 
-    
+    def _depois(self, nome, sl, no, antes):
+        if nome in ('p_block_open', 'p_record_head'):
+            tok = sl[-1]                          # o '{'
+            esc = {'id': len(self.escopos),
+                   'tipo': 'bloco' if nome == 'p_block_open' else 'registro',
+                   'pai': self.pilha_escopos[-1] if self.pilha_escopos else None,
+                   'l0': tok.lineno, 'p0': tok.lexpos, 'l1': None, 'p1': None,
+                   'no': no['id'], 'folga': 0, 'uso': 0}
+            self.escopos.append(esc)
+            self.pilha_escopos.append(esc['id'])
+            if nome == 'p_block_open' and no['c1'] > no['cp']:
+                self.alocacoes[no['cp']] = 'folga'
+        elif nome in ('p_block_close', 'p_type_record'):
+            if self.pilha_escopos:
+                esc = self.escopos[self.pilha_escopos.pop()]
+                tok = sl[-1]                      # o '}'
+                esc['l1'], esc['p1'] = tok.lineno, tok.lexpos + 1
+                if antes:
+                    esc['folga'], esc['uso'] = antes['folga'], antes['uso']
+                if nome == 'p_type_record':
+                    esc['uso'] = sl[0].value.width
+                    self.escopo_de_registro[id(sl[0].value)] = esc['id']
+        elif nome == 'p_decl':
+            self._declara(sl, no)
 
     def _registro_de(self, tipo):
         while isinstance(tipo, (L.Array, L.Pointer)):
             tipo = tipo.of
         return self.escopo_de_registro.get(id(tipo)) if isinstance(tipo, L.Record) else None
 
-    
+    def _declara(self, sl, no):
+        nome = sl[2].value
+        id_ = L.TOP.table.get(nome)
+        if id_ is None:
+            return
+        campo = bool(L.IN_RECORD)
+        sombra = None
+        if not campo and L.TOP.prev is not None:
+            fora = L.TOP.prev.get(nome)
+            if fora is not None:
+                sombra = self.sym_por_obj.get(id(fora))
+        s = {'id': len(self.simbolos), 'nome': nome, 'tipo': str(id_.type),
+             'largura': id_.type.width, 'desl': id_.offset,
+             'escopo': self.pilha_escopos[-1] if self.pilha_escopos else None,
+             'linha': sl[2].lineno, 'ini': sl[2].lexpos, 'fim': sl[2].lexpos + len(nome),
+             'categoria': 'campo' if campo else 'variável',
+             'amem': None if campo or no['c1'] == no['cp'] else no['cp'],
+             'sombra': sombra, 'registro': self._registro_de(id_.type), 'no': no['id']}
+        dims, base = [], id_.type
+        while isinstance(base, L.Array):          # int[3][4] m: [[4, 12], [3, 4]]
+            dims.append([base.size, base.of.width])
+            base = base.of
+        if dims:
+            s['dims'], s['base'] = dims, str(base)
+        self.simbolos.append(s)
+        self.sym_por_obj[id(id_)] = s['id']
+        if s['amem'] is not None:
+            self.alocacoes[s['amem']] = s['id']
 
-   
+    # --- ganchos trocados no módulo durante a compilação ---------------------------
+
+    def gancho_lookup(self, original):
+        def lookup(name, lineno):
+            no = self.atual
+            ini = fim = None
+            if no is not None:                    # o ID entre os filhos diretos da regra
+                for f in no['f']:
+                    folha = self.nos[f]
+                    if 'tok' in folha and folha['tok'] is not None:
+                        t = self.tokens[folha['tok']]
+                        if t['tipo'] == 'ID' and t['lex'] == name:
+                            ini, fim = t['ini'], t['fim']
+                            break
+            id_ = original(name, lineno)          # pode levantar "não declarada"
+            self.usos.append({'simbolo': self.sym_por_obj.get(id(id_)), 'nome': name,
+                              'linha': lineno, 'ini': ini, 'fim': fim,
+                              'no': no['id'] if no else None})
+            return id_
+        return lookup
+
+    def gancho_synth(self, original):
+        def synth(lineno, rule, result, *operands):
+            self.tipos.append({'linha': lineno, 'regra': rule, 'resultado': str(result),
+                               'operandos': [str(o) for o in operands],
+                               'no': self.atual['id'] if self.atual else None})
+            return original(lineno, rule, result, *operands)
+        return synth
+
     def _evento(self, **ev):
         ev['k'] = self.k_atual
         ev['no'] = self.atual['id'] if self.atual else None
         self.remendos.append(ev)
 
+    def gancho_emit_marked(self, original):
+        def emit_marked(op, comment=None):
+            idx = original(op, comment)
+            self._evento(tipo='pendente', instr=idx, op=op, coment=comment)
+            return idx
+        return emit_marked
+
+    def gancho_emit_here(self, original):
+        def emit_here(label):
+            self._evento(tipo='rotulo', rotulo=label)
+            return original(label)
+        return emit_here
+
+    def gancho_backpatch(self, original):
+        def backpatch(lst, label):
+            self._evento(tipo='backpatch', lista=list(lst), rotulo=label)
+            return original(lst, label)
+        return backpatch
+
+    def gancho_patch(self, original):
+        def patch(idx, label):
+            self._evento(tipo='remendo', instr=idx, rotulo=label)
+            return original(idx, label)
+        return patch
 
     def gancho_build_lexer(self, original):
         def build_lexer():
@@ -311,8 +442,32 @@ def tokens_de(texto):
 
 
 # =============================================================================
-# Pós-processamento: código, mapeamentos
+# Pós-processamento: código, alturas, mapeamentos
 # =============================================================================
+
+def _alturas(code):
+    """Altura da pilha na ENTRADA de cada instrução (mesmo cálculo do
+    stack_check do compilador, com os mesmos efeitos de L.stack_effect)."""
+    rotulos = {ins['label']: i for i, ins in enumerate(code) if ins['label']}
+    altura = [None] * len(code)
+    trabalho = [(0, 0)]
+    while trabalho:
+        i, d = trabalho.pop()
+        if i >= len(code) or altura[i] is not None:
+            continue
+        altura[i] = d
+        op, arg = code[i]['op'], code[i]['arg']
+        try:
+            depois = 0 if op == 'INPP' else d + L.stack_effect(op, arg)
+        except (KeyError, ValueError, TypeError):
+            continue
+        if op == 'PARA':
+            continue
+        if op in ('DSVS', 'DSVF') and arg in rotulos:
+            trabalho.append((rotulos[arg], depois))
+        if op != 'DSVS':
+            trabalho.append((i + 1, depois))
+    return altura
 
 
 def _linha_ancora(c, no):
@@ -325,6 +480,36 @@ def _linha_ancora(c, no):
     return no['l0']
 
 
+def _instrucoes(c, code, linhas_render):
+    dono = [None] * len(code)
+    for no in c.nos:
+        if 'cp' in no:
+            for i in range(no['cp'], min(no['c1'], len(code))):
+                dono[i] = no['id']
+    pendente_k, remendo_k = {}, {}
+    for ev in c.remendos:
+        if ev['tipo'] == 'pendente':
+            pendente_k[ev['instr']] = ev['k']
+        elif ev['tipo'] == 'remendo':
+            remendo_k.setdefault(ev['instr'], ev['k'])
+    rotulos = {ins['label']: i for i, ins in enumerate(code) if ins['label']}
+    alturas = _alturas(code) if linhas_render is not None else [None] * len(code)
+    final_k = c.k
+    out = []
+    for i, ins in enumerate(code):
+        nid = dono[i]
+        no = c.nos[nid] if nid is not None else None
+        texto = linhas_render[i] if linhas_render is not None else None
+        out.append({
+            'i': i, 'texto': texto, 'rotulo': ins['label'], 'op': ins['op'], 'arg': ins['arg'],
+            'coment': ins['comment'], 'no': nid,
+            'linha': _linha_ancora(c, no) if no else None,
+            'k': no['k'] if no else (-1 if i == 0 else final_k),
+            'altura': alturas[i],
+            'destino': rotulos.get(ins['arg']) if ins['op'] in L.JUMPS else None,
+            'pendente_k': pendente_k.get(i), 'remendo_k': remendo_k.get(i),
+        })
+    return out
 
 
 # =============================================================================
