@@ -12,7 +12,7 @@ Uma interface web local para o compilador µC → MEPA dos Labs 1 a 3. Você dig
 
 Duas telas a mais mostram a **tradução redução a redução**, com os desvios pendentes e os remendos do **backpatch**, e a **execução no MEPA 5.0 oficial**, instrução a instrução, com a pilha rotulada pelos nomes das variáveis.
 
-Tudo o que aparece vem do compilador real: a interface **observa** o `lab3_gerador/lab3_gerador.py` sem alterá-lo. Os testes conferem, byte a byte, que a interface produz exatamente o que a linha de comando produz. Veja [`ARQUITETURA.md`](ARQUITETURA.md).
+Tudo o que aparece vem do compilador real: a interface **observa** o `lab3_gerador/lab3_gerador.py` sem alterá-lo. Os testes conferem, byte a byte, que a interface produz exatamente o que a linha de comando produz.
 
 ![Tela 1: um programa compilado, com tokens, árvore, código, erros, símbolos e tipos na mesma tela](docs/tela1_compilacao.png)
 
@@ -29,7 +29,7 @@ Tudo o que aparece vem do compilador real: a interface **observa** o `lab3_gerad
 ```bash
 git clone https://github.com/Kibolino/modulo5_projeto.git
 cd modulo5_projeto
-git checkout lab5-projeto          # a versão entregue
+git checkout modulo5-final          # a versão entregue
 ```
 
 Depois, um comando:
@@ -110,14 +110,13 @@ A pilha mostra os nomes das variáveis (`v[2]`, `data.dia`, `temporário`). A ca
 python3 lab5_projeto/testes_interface.py            # ~15 s; termina com "TUDO OK"
 python3 lab5_projeto/testes_interface.py --rapido   # ~8 s
 python3 lab5_projeto/conformidade.py                # prova de conformidade (Sprint 1)
-./lab5_projeto/gerar_saidas.sh                      # regera saidas/ e CONFORMIDADE.md
 ```
 
 `testes_interface.py` abre o servidor numa porta livre e envia os programas à API, como a página faz. Nada é chamado por dentro. O que ele confere:
 
 | Parte | O que prova                                                                                                                                                                        |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | `lab3_gerador.py` e o MEPA são os mesmos da entrega do Lab 3 (commit `ca01ddc`). A interface devolve ao módulo todas as funções que embrulha                                       |
+| 0     | A interface devolve ao módulo todas as funções que embrulha: o compilador continua intacto depois de cada compilação                                                               |
 | 1     | **Paridade da compilação:** 127 programas dos labs e das demonstrações, mais 150 aleatórios e 75 com erros injetados. Código e mensagens são **idênticos** aos da linha de comando |
 | 2     | **Paridade da execução:** saída, mensagem de erro e nº de instruções idênticos aos do `mepa_pt.py`. A altura real da pilha é a prevista pelo verificador em todos os passos        |
 | 3     | Invariantes: as folhas da árvore são os tokens; toda instrução tem um nó de origem; os deslocamentos batem com os `AMEM`; todo desvio pendente é remendado uma vez                 |
@@ -125,8 +124,6 @@ python3 lab5_projeto/conformidade.py                # prova de conformidade (Spr
 | 5     | Programas aleatórios contra um **oráculo** em Python, independente do compilador                                                                                                   |
 | 6     | Robustez: JSON inválido, corpo enorme, rota ou host errados, 300 blocos aninhados, Unicode, laço infinito, programa grande demais para o MEPA                                      |
 | 7     | Repetibilidade e 72 requisições simultâneas                                                                                                                                        |
-
-As saídas mais recentes estão em [`saidas/`](saidas/) e na [prova de conformidade](CONFORMIDADE.md).
 
 ## Problemas comuns
 
@@ -158,7 +155,7 @@ As saídas mais recentes estão em [`saidas/`](saidas/) e na [prova de conformid
 | `web/index.html`                              | a página inteira (HTML, CSS e JS), sem nada de fora             |
 | `caminhos.py`                                 | `sys.path`: PLY embutido, Lab 3, MEPA                           |
 | `testes_interface.py`, `gerador_programas.py` | testes automatizados e gerador de programas aleatórios          |
-| `conformidade.py`, `CONFORMIDADE.md`          | prova de conformidade do Sprint 1                               |
+| `conformidade.py`                             | prova de conformidade do Sprint 1                               |
 | `exemplos/`                                   | programas de demonstração (`demo_*.uc`)                         |
 | `vendor/ply/`                                 | PLY 3.11, licença BSD (`vendor/ply/LICENSE.txt`)                |
 
@@ -180,4 +177,4 @@ O projeto segue o **Nível 3 (Colaboração com IA)** da escala AIAS, conforme a
 
 - os testes automatizados comparam cada artefato com o compilador e o MEPA oficiais, byte a byte;
 - os programas aleatórios são conferidos contra um oráculo independente;
-- cada integrante da equipe revisou manualmente os trechos de código, testes e documentação gerados com apoio da IA — conferindo a integração com lab3_gerador.py e o MEPA, testando cenários de borda, ajustando mensagens, tabelas e explicações técnicas conforme a revisão interna e o feedback da revisão por pares, e garantindo que todos saibam explicar cada decisão de projeto.
+- cada integrante da equipe revisou manualmente os trechos de código, testes e documentação gerados com apoio da IA — conferindo a integração com lab3_gerador.py e o MEPA, testando cenários de borda, ajustando mensagens, tabelas e explicações técnicas conforme a revisão interna, e garantindo que todos saibam explicar cada decisão de projeto.
